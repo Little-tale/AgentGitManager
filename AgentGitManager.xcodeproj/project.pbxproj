@@ -1,0 +1,528 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A1C04EF78BAE22A3DC10242B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1C04EF78BAE22A3DC10242A /* Assets.xcassets */; };
+		080757825AF469111BB9D140 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0697DF1CF73A2B594E8014B /* main.swift */; };
+		0D7BE215257CEE0E4C4F3BE8 /* AGMClient in Frameworks */ = {isa = PBXBuildFile; productRef = C2DFFC284C7BFB4D4592DF9B /* AGMClient */; };
+		0DE2EED3166253BC5BF36426 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F1B423512A62511049719ADA /* Cocoa.framework */; };
+		2D6FDF0434F4FBD3F17ED4B8 /* AGMClient in Frameworks */ = {isa = PBXBuildFile; productRef = F8F3F9BA70DD0A1E720F1085 /* AGMClient */; };
+		33F48CF10DC6EC05D8D17367 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E4589921D1B15DF75F002F /* main.swift */; };
+		45A3C2D78443067747D44ADD /* AGMDesktop in Frameworks */ = {isa = PBXBuildFile; productRef = 72B77BBA83BE545FF1834AFE /* AGMDesktop */; };
+		74FB866B670C802C4A943E15 /* AgentGitManagerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C878C41C7AD361AC68058BA /* AgentGitManagerApp.swift */; };
+		9027AA72946F2D6EDAFB1CFA /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F1B423512A62511049719ADA /* Cocoa.framework */; };
+		BB3D1F97F8FB03B63A678409 /* Tools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6657271323277849DAD9404 /* Tools.swift */; };
+		FE8C3DCC378AADDE479D04E4 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F1B423512A62511049719ADA /* Cocoa.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A1C04EF78BAE22A3DC10242A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = App/Assets.xcassets; sourceTree = "<group>"; };
+		A8F5961DEFB23F5DBB1DABE9 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App/Signing.xcconfig; sourceTree = "<group>"; };
+		179C86B6F344929D3CC95276 /* agm-mcp-debug */ = {isa = PBXFileReference; includeInIndex = 0; path = "agm-mcp-debug"; sourceTree = BUILT_PRODUCTS_DIR; };
+		3C878C41C7AD361AC68058BA /* AgentGitManagerApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AgentGitManagerApp.swift; path = App/AgentGitManagerApp.swift; sourceTree = "<group>"; };
+		48A996FC88A170802D48E5BB /* agm-debug */ = {isa = PBXFileReference; includeInIndex = 0; path = "agm-debug"; sourceTree = BUILT_PRODUCTS_DIR; };
+		53E4589921D1B15DF75F002F /* main.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = main.swift; path = Sources/AGMCLI/main.swift; sourceTree = "<group>"; };
+		A69DEDCC5A75E983677E8A0F /* AgentGitManager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AgentGitManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B0697DF1CF73A2B594E8014B /* main.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = main.swift; path = Sources/AGMMCP/main.swift; sourceTree = "<group>"; };
+		E6657271323277849DAD9404 /* Tools.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Tools.swift; path = Sources/AGMMCP/Tools.swift; sourceTree = "<group>"; };
+		F1B423512A62511049719ADA /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.15.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2B17C26DE5F823B9E3B8DCDD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9027AA72946F2D6EDAFB1CFA /* Cocoa.framework in Frameworks */,
+				45A3C2D78443067747D44ADD /* AGMDesktop in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		45CB863934FA5D5E4E270E69 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0DE2EED3166253BC5BF36426 /* Cocoa.framework in Frameworks */,
+				0D7BE215257CEE0E4C4F3BE8 /* AGMClient in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F39D3CB33C68B8F31308F696 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FE8C3DCC378AADDE479D04E4 /* Cocoa.framework in Frameworks */,
+				2D6FDF0434F4FBD3F17ED4B8 /* AGMClient in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		96F2B9FC0576E2433260542C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				9CDEC8C26BC137B99F6FFA93 /* OS X */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		9CDEC8C26BC137B99F6FFA93 /* OS X */ = {
+			isa = PBXGroup;
+			children = (
+				F1B423512A62511049719ADA /* Cocoa.framework */,
+			);
+			name = "OS X";
+			sourceTree = "<group>";
+		};
+		EB000312A473B2C7CB1763AB /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A69DEDCC5A75E983677E8A0F /* AgentGitManager.app */,
+				48A996FC88A170802D48E5BB /* agm-debug */,
+				179C86B6F344929D3CC95276 /* agm-mcp-debug */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F70A4C685E3F0C27DED75EBE = {
+			isa = PBXGroup;
+			children = (
+				EB000312A473B2C7CB1763AB /* Products */,
+				96F2B9FC0576E2433260542C /* Frameworks */,
+				A8F5961DEFB23F5DBB1DABE9 /* Signing.xcconfig */,
+				A1C04EF78BAE22A3DC10242A /* Assets.xcassets */,
+				3C878C41C7AD361AC68058BA /* AgentGitManagerApp.swift */,
+				53E4589921D1B15DF75F002F /* main.swift */,
+				E6657271323277849DAD9404 /* Tools.swift */,
+				B0697DF1CF73A2B594E8014B /* main.swift */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3FD030AB65001B180B8419E4 /* AgentGitManager */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5BCBE234E67369F938C51FC4 /* Build configuration list for PBXNativeTarget "AgentGitManager" */;
+			buildPhases = (
+				24E962B794DB3943CFC419DB /* Sources */,
+				2B17C26DE5F823B9E3B8DCDD /* Frameworks */,
+				187D3127B01DA6BD75B4A72A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AgentGitManager;
+			packageProductDependencies = (
+				72B77BBA83BE545FF1834AFE /* AGMDesktop */,
+			);
+			productName = AgentGitManager;
+			productReference = A69DEDCC5A75E983677E8A0F /* AgentGitManager.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AA810E6AEA90B6606AE93588 /* agm-debug */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E7FD9FCDEA8E564E93C73752 /* Build configuration list for PBXNativeTarget "agm-debug" */;
+			buildPhases = (
+				5E64766EE420122E9FF98387 /* Sources */,
+				F39D3CB33C68B8F31308F696 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "agm-debug";
+			packageProductDependencies = (
+				F8F3F9BA70DD0A1E720F1085 /* AGMClient */,
+			);
+			productName = "agm-debug";
+			productReference = 48A996FC88A170802D48E5BB /* agm-debug */;
+			productType = "com.apple.product-type.tool";
+		};
+		DB5EFAB79E1656C92D19953B /* agm-mcp-debug */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0445F7AE26BC69640F5FCBC7 /* Build configuration list for PBXNativeTarget "agm-mcp-debug" */;
+			buildPhases = (
+				33C4A67695FFCD8ABAC74D26 /* Sources */,
+				45CB863934FA5D5E4E270E69 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "agm-mcp-debug";
+			packageProductDependencies = (
+				C2DFFC284C7BFB4D4592DF9B /* AGMClient */,
+			);
+			productName = "agm-mcp-debug";
+			productReference = 179C86B6F344929D3CC95276 /* agm-mcp-debug */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		166F3542F07A06BE950AF20A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = 970903470157EFF6E2783FBD /* Build configuration list for PBXProject "AgentGitManager" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F70A4C685E3F0C27DED75EBE;
+			packageReferences = (
+				DC5CF1D5806329F7BBCE7437 /* XCLocalSwiftPackageReference "." */,
+			);
+			productRefGroup = EB000312A473B2C7CB1763AB /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3FD030AB65001B180B8419E4 /* AgentGitManager */,
+				AA810E6AEA90B6606AE93588 /* agm-debug */,
+				DB5EFAB79E1656C92D19953B /* agm-mcp-debug */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		187D3127B01DA6BD75B4A72A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1C04EF78BAE22A3DC10242B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		24E962B794DB3943CFC419DB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				74FB866B670C802C4A943E15 /* AgentGitManagerApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		33C4A67695FFCD8ABAC74D26 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB3D1F97F8FB03B63A678409 /* Tools.swift in Sources */,
+				080757825AF469111BB9D140 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E64766EE420122E9FF98387 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33F48CF10DC6EC05D8D17367 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0C0E1777974A73515FF9F2E9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		1743EC88928A179DD74757A6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		20064A666A34715C6EC27BCA /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A8F5961DEFB23F5DBB1DABE9 /* Signing.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/AgentGitManager.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to the SSH Git server selected during registration.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.1;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = io.agentgitmanager.desktop;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		218E3B09D9174C3AE4BC8E96 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		91D73518866F1A109FB258D2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A8F5961DEFB23F5DBB1DABE9 /* Signing.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/AgentGitManager.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to the SSH Git server selected during registration.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.1;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = io.agentgitmanager.desktop.debug;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A2D9C7E34C46A0AFEFF0C9A0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		AE9AA57EFC8F997D91B9A2C4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E8C7562BE2E8D5066FE99D5F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0445F7AE26BC69640F5FCBC7 /* Build configuration list for PBXNativeTarget "agm-mcp-debug" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0C0E1777974A73515FF9F2E9 /* Release */,
+				AE9AA57EFC8F997D91B9A2C4 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5BCBE234E67369F938C51FC4 /* Build configuration list for PBXNativeTarget "AgentGitManager" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				20064A666A34715C6EC27BCA /* Release */,
+				91D73518866F1A109FB258D2 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		970903470157EFF6E2783FBD /* Build configuration list for PBXProject "AgentGitManager" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E8C7562BE2E8D5066FE99D5F /* Debug */,
+				A2D9C7E34C46A0AFEFF0C9A0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E7FD9FCDEA8E564E93C73752 /* Build configuration list for PBXNativeTarget "agm-debug" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				218E3B09D9174C3AE4BC8E96 /* Release */,
+				1743EC88928A179DD74757A6 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DC5CF1D5806329F7BBCE7437 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		72B77BBA83BE545FF1834AFE /* AGMDesktop */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DC5CF1D5806329F7BBCE7437 /* XCLocalSwiftPackageReference "." */;
+			productName = AGMDesktop;
+		};
+		C2DFFC284C7BFB4D4592DF9B /* AGMClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DC5CF1D5806329F7BBCE7437 /* XCLocalSwiftPackageReference "." */;
+			productName = AGMClient;
+		};
+		F8F3F9BA70DD0A1E720F1085 /* AGMClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DC5CF1D5806329F7BBCE7437 /* XCLocalSwiftPackageReference "." */;
+			productName = AGMClient;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 166F3542F07A06BE950AF20A /* Project object */;
+}

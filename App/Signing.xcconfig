@@ -1,0 +1,2 @@
+// Optional machine-local DEVELOPMENT_TEAM override.
+#include? "Signing.xcconfig.local"

@@ -1,0 +1,174 @@
+import AGMDomain
+import SwiftUI
+
+/// 서비스 상태와 관리 창 바로가기를 제공하는 메뉴바 콘텐츠입니다.
+public struct MenuContent: View {
+  @ObservedObject var model: DesktopModel
+  private let show: (Panel) -> Void
+
+  /// 메뉴 수명과 독립적인 앱의 창 열기 동작을 전달받습니다.
+  public init(model: DesktopModel, show: @escaping (Panel) -> Void) {
+    self.model = model
+    self.show = show
+  }
+
+  public var body: some View {
+    #if DEBUG
+      Text(model.online ? (model.paused ? "Debug · 일시 중지" : "Debug · 실행 중") : "Debug · 연결 안 됨")
+    #else
+      Text(model.online ? (model.paused ? "일시 중지" : "실행 중") : "미리보기 · 서비스 설치 필요")
+    #endif
+    Text("등록 프로젝트 \(model.projects.count)개 · 승인 대기 \(model.pending)건")
+    if let version = model.newVersion {
+      Button("새 버전 \(version) 다운로드…") { NSWorkspace.shared.open(ReleaseCheck.releases) }
+    }
+
+    Divider()
+    ForEach(Panel.allCases, id: \.self) { item in
+      Button(item.rawValue) {
+        show(item)
+      }
+    }
+
+    Divider()
+    Button(model.paused ? "재개" : "일시 중지") { model.paused.toggle() }
+    Button("종료") { NSApp.terminate(nil) }
+  }
+}
+
+/// 프로젝트, 인증정보, 기록 및 연동 설정을 탐색하는 관리 창입니다.
+public struct ManagerView: View {
+  @ObservedObject var model: DesktopModel
+  @Binding private var selection: Panel
+
+  /// 메뉴바에서 선택한 화면을 표시하도록 공용 모델을 연결합니다.
+  public init(model: DesktopModel, selection: Binding<Panel>) {
+    self.model = model
+    self._selection = selection
+  }
+
+  public var body: some View {
+    NavigationSplitView {
+      List(Panel.allCases, id: \.self, selection: $selection) { Text($0.rawValue) }
+    } detail: {
+      VStack {
+        if !model.online {
+          #if DEBUG
+            Text("다른 개발 앱을 종료한 후 Xcode에서 다시 실행해 주세요.")
+          #else
+            if model.bundledService {
+              ServiceSetup(model: model).padding(.horizontal)
+            } else {
+              Text("미리보기 모드입니다. 서비스 연결은 설치 후 사용할 수 있습니다.")
+            }
+          #endif
+        }
+
+        switch selection {
+        case .credentials:
+          AccountList(model: model)
+            .disabled(!model.online || model.busy)
+
+        case .projects:
+          ProjectList(model: model)
+            .disabled(!model.online || model.busy)
+
+        case .history:
+          List(model.history) { row in
+            VStack(alignment: .leading) {
+              Text("\(row.project) · \(row.action.rawValue) · \(row.branch ?? "—")")
+              Text("\(row.time.formatted()) · \(row.code)").foregroundStyle(.secondary)
+            }
+          }
+
+        case .integration:
+          IntegrationView()
+
+        case .settings:
+          Form {
+            Toggle("새 요청 일시 중지", isOn: $model.paused)
+            Text("실행 기록 보관 기간: 30일")
+
+            Section("업데이트 · 현재 버전 " + ReleaseCheck.current) {
+              #if !DEBUG
+                Toggle("실행 시 및 24시간마다 새 버전 확인", isOn: $model.automaticUpdates)
+              #endif
+
+              HStack {
+                Button(model.checkingUpdate ? "확인 중…" : "업데이트 확인") {
+                  Task { await model.checkUpdates() }
+                }.disabled(model.checkingUpdate)
+                Link("GitHub Releases 열기", destination: ReleaseCheck.releases)
+              }
+
+              if !model.updateStatus.isEmpty {
+                Text(model.updateStatus)
+              }
+            }
+
+            #if !DEBUG
+              if model.online && model.bundledService {
+                ServiceSetup(model: model)
+              }
+            #endif
+          }.formStyle(.grouped)
+        }
+
+        if model.busy {
+          ProgressView().controlSize(.small)
+        }
+      }.navigationTitle(selection.rawValue)
+    }
+    .frame(minWidth: 760, minHeight: 460)
+    .sheet(item: $model.draft) { p in ProjectEditor(model: model, project: p) }
+    .alert(
+      model.message,
+      isPresented: Binding(
+        get: { !model.message.isEmpty && model.draft == nil },
+        set: { if !$0 { model.message = "" } })
+    ) {}
+  }
+}
+
+/// 프로젝트별 연결 확인, 정책 변경 및 등록 삭제를 제공합니다.
+private struct ProjectList: View {
+  @ObservedObject var model: DesktopModel
+  @State var deleting: Project?
+
+  var body: some View {
+    List(model.projects) { p in
+      VStack(alignment: .leading, spacing: 8) {
+        Text(p.displayName).font(.headline)
+
+        if let account = model.accounts.first(where: { $0.id == p.accountID }) {
+          Label(account.login + " · " + account.service, systemImage: "person.circle")
+        } else {
+          Text(p.agentFingerprint == nil ? "SSH 비밀번호" : "SSH Agent").foregroundStyle(.secondary)
+        }
+
+        Text(p.path).textSelection(.enabled)
+        Text(p.remote.url).foregroundStyle(.secondary)
+        HStack {
+          Button("연결 테스트") { model.test(p) }
+          Button("편집") {
+            model.message = ""
+            model.draft = p
+          }
+
+          Button(p.enabled ? "비활성화" : "활성화") {
+            var changed = p
+            changed.enabled.toggle()
+            model.save(changed, password: nil, check: false)
+          }
+
+          Button("등록 삭제", role: .destructive) { deleting = p }
+        }.buttonStyle(.bordered)
+      }.padding(.vertical, 8)
+    }.toolbar { Button("프로젝트 추가", systemImage: "plus") { model.choose() } }
+      .confirmationDialog(
+        "프로젝트 등록을 삭제할까요? 계정 관리에 등록한 계정은 유지됩니다.",
+        isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+        presenting: deleting
+      ) { p in Button("삭제", role: .destructive) { model.remove(p) } }
+  }
+}
