@@ -3,7 +3,7 @@ import AGMDomain
 import CSSH
 import Foundation
 
-/// 임시 bare 저장소와 libgit2 콜백을 이용해 SSH 및 GitHub HTTPS 원격 작업을 수행합니다.
+/// 프로젝트의 Git 객체를 재사용하고 인증정보는 libgit2 콜백에만 전달합니다.
 public struct SSHTransport: Sendable {
   /// 연결이나 비밀번호를 보관하지 않는 전송기를 생성합니다.
   public init() {}
@@ -22,7 +22,7 @@ public struct SSHTransport: Sendable {
     _ = try transfer(3, p, password, head: head, lease: lease)
   }
 
-  /// 인증은 임시 bare 저장소에서 처리하며 작업이 끝나면 임시 디렉터리를 정리합니다.
+  /// 연결 확인은 저장소 없이 수행하고 Fetch와 Push에만 검증한 .git 경로를 전달합니다.
   private func transfer(
     _ mode: Int32, _ p: Project, _ password: String?, head: Snapshot? = nil, lease: String? = nil
   ) throws -> String {
@@ -43,22 +43,25 @@ public struct SSHTransport: Sendable {
       url = p.remote.url
     }
 
-    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    try FileManager.default.createDirectory(
-      at: dir, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+    let repo = LocalRepository(p.path)
 
-    defer { try? FileManager.default.removeItem(at: dir) }
-    let bare = Git(dir.path)
-    let local = Git(p.path)
-    _ = try bare.call(["init", "--bare", "--template="])
-    var spec = "+refs/heads/*:refs/heads/*"
-
-    if let head {
-      let ref = "refs/heads/" + head.branch
-      _ = try bare.call(["fetch", "--no-tags", p.path, head.sha + ":refs/heads/outgoing"])
-      spec = (lease == nil ? "" : "+") + "refs/heads/outgoing:" + ref
+    if mode == 2 || mode == 3 {
+      try repo.validate(p)
     }
 
+    var spec = "+refs/heads/*:refs/remotes/origin/*"
+
+    if let head {
+      guard Branch.valid(head.branch), head.sha.utf8.count == 40,
+        head.sha.allSatisfy({ $0.isHexDigit && !$0.isUppercase && $0.isASCII })
+      else {
+        throw Failure.invalid
+      }
+
+      spec = (lease == nil ? "" : "+") + head.sha + ":refs/heads/" + head.branch
+    }
+
+    var tips = Data()
     var hash = [UInt8](repeating: 0, count: 32)
     let expected =
       lease
@@ -68,9 +71,27 @@ public struct SSHTransport: Sendable {
 
     /// 서버 지문 검증을 통과해야 C 전송기가 서명 콜백을 호출합니다.
     func connect(_ identity: UnsafePointer<agm_identity>?) -> Int32 {
-      agm_transport(
-        mode, dir.path, url, mode == 0 ? "" : p.pin, password, identity,
-        spec, expected ?? "", &hash)
+      withUnsafeMutablePointer(to: &tips) { buffer in
+        agm_transport(
+          mode, repo.file(""), url, mode == 0 ? "" : p.pin, password, identity,
+          spec, expected ?? "", &hash,
+          { context, ref, oid, previous in
+            guard let context, let ref, let oid, let previous else {
+              return
+            }
+
+            // update-ref -z는 이름과 SHA를 NUL로 구분하며 브랜치 이름의 바이트를 보존합니다.
+            let commands = context.assumingMemoryBound(to: Data.self)
+            if commands.pointee.isEmpty {
+              commands.pointee.append(contentsOf: "start\0".utf8)
+            }
+
+            commands.pointee.append(contentsOf: "update ".utf8)
+            commands.pointee.append(Data(bytes: ref, count: strlen(ref) + 1))
+            commands.pointee.append(Data(bytes: oid, count: strlen(oid) + 1))
+            commands.pointee.append(Data(bytes: previous, count: strlen(previous) + 1))
+          }, buffer)
+      }
     }
 
     let rc: Int32
@@ -105,16 +126,20 @@ public struct SSHTransport: Sendable {
     case 5:
       throw Failure.rejected
 
+    case 7:
+      throw Failure.gitFailed
+
     default:
       throw Failure.network
     }
 
-    if mode == 2 {
-      try LocalRepository(p.path).validate(p)
-      _ = try local.call([
-        "fetch", "--no-tags", "--no-write-fetch-head", dir.path,
-        "+refs/heads/*:refs/remotes/origin/*",
-      ])
+    if mode == 2 && !tips.isEmpty {
+      tips.append(contentsOf: "commit\0".utf8)
+
+      try repo.validate(p)
+      _ = try repo.git.call(
+        ["update-ref", "--no-deref", "--stdin", "-z", "-m", "AgentGitManager fetch"],
+        input: tips)
     }
 
     return ""

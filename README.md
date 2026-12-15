@@ -15,7 +15,7 @@ Codex나 Claude Code가 CLI 또는 MCP로 작업을 요청하면 앱이 대상 �
 | Git 작업 | 상태·브랜치 조회, Fetch, Pull, Push, upstream 설정, Merge, Rebase, 충돌 조회·계속·취소 |
 | AI 연동 | CLI와 MCP stdio, Codex·Claude Code 설정 예시 |
 
-**[AgentGitManager 0.1.3 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.3/AgentGitManager-0.1.3-arm64.dmg)**
+**[AgentGitManager 0.1.4 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.4/AgentGitManager-0.1.4-arm64.dmg)**
 
 macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이번 릴리스에는 Intel용 DMG가 포함되지 않습니다. [최신 릴리스 및 SHA256 확인](https://github.com/Little-tale/AgentGitManager/releases/latest)
 
@@ -28,7 +28,7 @@ macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이
 
 ### 로그인 서비스가 시작되지 않을 때
 
-0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.3 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
+0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.4 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
 
 시스템 설정에서 백그라운드 실행을 허용했다면 앱으로 돌아오세요. 서비스 응답이 없으면 최대 12초 뒤 **로그인 서비스 복구**가 표시됩니다. 진행 중인 Git 작업이 없을 때 누르세요. 다른 앱의 로그인 항목은 초기화할 필요가 없습니다.
 
@@ -91,6 +91,7 @@ AI 도구에는 다음처럼 요청할 수 있습니다.
 - 새 프로젝트는 기본으로 켜져 있으며 `main`, `master`, `dev`, `release`, `release/*`를 보호합니다. 특정 브랜치만 보호하려면 목록을 쉼표로 구분해 편집하세요.
 - 끄면 해당 프로젝트의 모든 브랜치에서 앱의 승인 요청을 생략합니다. 다시 켜면 저장했던 목록을 사용합니다. GitHub 등 서버의 보호 설정은 그대로 유지됩니다.
 - **같은 macOS 사용자로 실행한 다른 프로세스도 요청할 수 있습니다.** 보호되지 않은 브랜치의 변경은 별도 승인 없이 실행될 수 있습니다. 필요한 저장소만 등록하고 서버의 브랜치 보호도 설정하세요.
+- Fetch와 Pull은 프로젝트의 `.git`에 있는 객체를 재사용하고 원격과 차이를 확인합니다. Fetch는 `origin/*` 추적 브랜치를 갱신하며 작업 파일, 로컬 브랜치, 태그, `FETCH_HEAD`를 유지합니다. Push는 요청을 검증할 때 확인한 커밋 SHA를 직접 사용합니다.
 - Pull은 기본적으로 fast-forward only입니다. 일반 강제 Push는 제공하지 않습니다. 기존 커밋을 덮어쓸 수 있는 lease 요청에는 예상 원격 SHA가 필요합니다.
 - 파일 편집, 스테이징, 일반 커밋은 기존 Git 도구에서 진행합니다. 연결 작업 트리, Git LFS, 별도 pushurl 등 제약은 [SECURITY.md](SECURITY.md)를 참고하세요.
 
@@ -121,7 +122,7 @@ open AgentGitManager.xcodeproj
 - bootstrap은 libgit2, libssh2, OpenSSL 소스의 SHA256을 검사하고 현재 아키텍처에 맞춰 빌드합니다. 이전 버전에서 업그레이드했다면 한 번 다시 실행하세요.
 - `App/Signing.xcconfig.local`에 `DEVELOPMENT_TEAM = YOUR_TEAM_ID` 한 줄을 작성합니다. 키체인 접근 그룹을 사용할 수 있는 서명과 프로비저닝이 필요합니다. 이 파일은 Git에서 제외됩니다.
 - Xcode에서 **AgentGitManager → My Mac → Debug**로 실행합니다. Debug는 설치 없이 `agm-debug`와 `agm-mcp-debug`를 사용하고 앱을 종료하면 연결이 끊깁니다. Debug와 Release는 키체인을 공유하지 않습니다.
-- 전체 테스트는 `uv run --no-project --with paramiko python Tests/Fixtures/ssh.py`로 실행합니다. 임시 SSH Agent, 루프백 서버, 모의 GitHub 응답을 사용합니다. 일반 `swift test`에서는 SSH 통합 테스트 2개를 건너뜁니다.
+- 전체 테스트는 `uv run --no-project --with paramiko python Tests/Fixtures/ssh.py`로 실행합니다. 임시 SSH Agent, 루프백 서버, 모의 GitHub 응답을 사용합니다. 일반 `swift test`에서는 SSH 서버가 필요한 테스트를 건너뜁니다. 배포 이미지 검증 변수는 [배포 가이드](Docs/RELEASE.md)를 참고하세요.
 - Release를 Xcode에서 바로 실행하면 서비스가 연결되지 않습니다. 설치 이미지는 [DMG 제작 및 공증 가이드](Docs/RELEASE.md)를 따르세요.
 
 ## 제거

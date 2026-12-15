@@ -35,9 +35,16 @@ def thread(fn, *args):
 def pipe(channel, cmd):
     with subprocess.Popen(["/usr/bin/git", cmd[4:], repo], env=environment,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as git:
+        # Count payload sizes only, without persisting Git objects or credentials.
+        def record(direction, data):
+            with open(metrics, "a", encoding="ascii") as stream:
+                print(direction, len(data), file=stream)
+
         def write():
             try:
                 while data := channel.recv(32768):
+                    if cmd == "git-receive-pack":
+                        record("push", data)
                     while data:
                         data = data[git.stdin.write(data):]
                 git.stdin.close()
@@ -45,6 +52,8 @@ def pipe(channel, cmd):
                 pass
         thread(write)
         while data := git.stdout.read(32768):
+            if cmd == "git-upload-pack":
+                record("fetch", data)
             channel.sendall(data)
         status = git.wait()
         try:
@@ -73,8 +82,11 @@ with tempfile.TemporaryDirectory() as repo, socket.socket() as listener:
     thread(serve, listener)
     # Keep the fixture independent of the login agent and the user's keys.
     with tempfile.TemporaryDirectory(dir="/tmp") as keys:
+        metrics = keys + "/transfer-sizes"
+        pathlib.Path(metrics).touch()
         sock = keys + "/agent"
         env = dict(os.environ, SSH_AUTH_SOCK=sock, AGM_FIXTURE_PORT=str(listener.getsockname()[1]))
+        env["AGM_FIXTURE_METRICS"] = metrics
         allowed = set()
         agent = subprocess.Popen(["/usr/bin/ssh-agent", "-D", "-a", sock], env=environment,
                                  stdout=subprocess.DEVNULL)

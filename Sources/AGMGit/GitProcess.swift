@@ -9,7 +9,7 @@ struct Git: Sendable {
   init(_ path: String) { self.path = path }
 
   /// 표준 출력만 반환하며 허용된 실패는 빈 문자열로 처리합니다.
-  func call(_ arguments: [String], allowFailure: Bool = false) throws -> String {
+  func call(_ arguments: [String], allowFailure: Bool = false, input: Data? = nil) throws -> String {
     let task = Process()
     let pipe = Pipe()
     task.currentDirectoryURL = URL(fileURLWithPath: path)
@@ -46,10 +46,33 @@ struct Git: Sendable {
       }
     }
 
-    task.standardInput = FileHandle.nullDevice
+    let stdin = input.map { _ in Pipe() }
+
+    if let stdin {
+      task.standardInput = stdin
+    } else {
+      task.standardInput = FileHandle.nullDevice
+    }
+
     task.standardError = FileHandle.nullDevice
     task.standardOutput = pipe
     try task.run()
+
+    // update-ref가 입력 도중 종료돼도 앱은 SIGPIPE 대신 쓰기 실패를 처리합니다.
+    if let stdin, let input {
+      let writer = stdin.fileHandleForWriting
+      _ = fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1)
+
+      do {
+        try writer.write(contentsOf: input)
+        try writer.close()
+      } catch {
+        try? writer.close()
+        task.waitUntilExit()
+
+        throw Failure.gitFailed
+      }
+    }
 
     let data = pipe.fileHandleForReading.readDataToEndOfFile()
     task.waitUntilExit()

@@ -26,7 +26,7 @@ extension LocalRepository {
     case .push:
       do {
         _ = try git.call([
-          "update-ref", "refs/remotes/origin/" + head.branch, head.sha,
+          "update-ref", "--no-deref", "refs/remotes/origin/" + head.branch, head.sha,
           head.target ?? String(repeating: "0", count: 40),
         ])
 

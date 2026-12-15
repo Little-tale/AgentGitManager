@@ -5,7 +5,8 @@ Debug 앱은 LaunchAgent 대신 사용자 캐시 디렉터리의 Unix 소켓(060
 - AGMDomain: 요청/응답, 주소·브랜치 검증, 보호 규칙. AGMCore: 저장소별 큐와 승인·검증 순서. UI나 SSH 라이브러리에 의존하지 않습니다.
 - AGMWire: XPC 계약. AGMCLI와 AGMMCP는 요청을 구성할 뿐 Keychain 및 Git 구현에 의존하지 않습니다. 정책은 서버에서 다시 검사합니다.
 - AGMDesktop: 메뉴바·설정, macOS 사용자 인증과 기록. AGMService: XPC 접수, 등록 정보, 인증 어댑터. 메뉴바 앱 프로세스가 XPC 서버이자 인증 서비스입니다. GUI와 인증을 서로 다른 프로세스로 분리한 구조는 아닙니다.
-- AGMGit: 로컬 Git은 제한한 환경의 별도 /usr/bin/git 프로세스로 실행합니다. SSH 인증은 앱 안에서 CSSH의 libgit2 콜백으로 처리합니다. 임시 bare 저장소를 경유하며 비밀번호를 환경·명령행·Git 설정·XPC 결과에 넣지 않습니다. SSH는 호스트 키를 대조하고 GitHub HTTPS는 macOS 인증서 검증을 사용합니다.
+- AGMGit: 로컬 Git은 제한한 환경의 별도 /usr/bin/git 프로세스로 실행합니다. SSH 인증은 앱 안에서 CSSH의 libgit2 콜백으로 처리합니다. 검증한 프로젝트의 `.git`을 직접 열고 전송에는 메모리 안의 빈 설정과 등록 정보에서 정한 URL을 사용합니다. 비밀번호를 환경·명령행·Git 설정·XPC 결과에 넣지 않습니다. SSH는 호스트 키를 대조하고 GitHub HTTPS는 macOS 인증서 검증을 사용합니다.
+- Fetch는 원격 브랜치의 객체를 프로젝트에 직접 내려받습니다. 경로와 origin 재검증 후 `git update-ref`로 변경된 `refs/remotes/origin/*`만 한 번에 갱신합니다. 심볼릭 참조를 따라가지 않으며 기존 SHA가 맞지 않으면 갱신을 중단합니다. 검증이나 참조 갱신에 실패하면 이미 내려받은 객체는 저장소에 남을 수 있습니다. Push는 검증한 커밋 SHA와 대상 브랜치를 전송 협상에서 다시 대조합니다.
 - 서명된 앱의 Data Protection Keychain 그룹에 프로젝트 정책과 비밀번호를 저장합니다. Debug와 Release의 앱 식별자와 그룹은 다릅니다. 잠금 상태에서는 실패할 수 있습니다. 비밀번호는 인증 중 프로세스 메모리에 존재하며 Swift 문자열의 완전한 삭제를 보장하지 않습니다.
 - 같은 로그인 사용자 프로세스는 XPC를 호출할 수 있습니다. 특정 AI 클라이언트만 허용하는 구조가 아닙니다. 등록은 해당 저장소의 일반 브랜치 쓰기 권한을 이 사용자 환경에 위임합니다. 기본 보호 대상 main, master, dev, release, release/* 에 대한 변경은 macOS 인증을 거칩니다. 병합 원본은 기준이 아닙니다. Fetch는 원격 추적 참조만 갱신합니다. Pull은 승인 전에 Fetch합니다.
 - 프로젝트별 승인 요청을 끄면 같은 사용자 계정의 모든 호출자가 해당 프로젝트의 보호 브랜치에도 macOS 승인 없이 쓰기 작업을 요청할 수 있습니다. 이 설정은 앱에서만 변경할 수 있습니다. 저장한 규칙에 해당하는 Push의 원격 커밋 대조, 명시적 lease 검사, 서버 인증과 서버 측 보호 규칙은 유지됩니다.
@@ -24,7 +25,7 @@ Debug 앱은 LaunchAgent 대신 사용자 캐시 디렉터리의 Unix 소켓(060
 
 기본 저장소에서 `extensions.worktreeConfig`를 사용할 수 있습니다. Git이 적용하는 작업 트리별 설정에도 기존 제한을 적용하며, `remote.origin.*`은 공통 설정에서만 허용합니다.
 
-일반 .git 디렉터리, 커밋이 있는 SHA-1 저장소, 명시적 사용자명이 있는 SSH origin과 GitHub HTTPS origin을 지원합니다. GitHub SSH 주소는 계정 선택에 따라 HTTPS 또는 SSH Agent를 사용하며 일반 SSH 서버는 비밀번호를 사용합니다. 단일 origin의 현재 브랜치와 같은 이름을 사용합니다. 별도 pushurl, URL 치환, 설정 include, 사용자 필터, 훅 설정 등은 거절합니다. 서버·경로·지문 변경은 삭제 후 재등록합니다. GitHub 이외의 키 인증 전용 서버, GitHub 외 HTTPS, SSH 인증서, 보안 키 전용 알고리즘, MFA, Git LFS, .git이 파일인 연결 작업 트리, 하위 모듈, 별도 태그 동기화는 지원 대상이 아닙니다. 임시 저장소를 만들어 큰 이력에서는 비용이 높습니다. 로컬 설정에서 작성자를 찾지 못하면 ~/.gitconfig의 user.name과 user.email만 읽습니다.
+일반 .git 디렉터리, 커밋이 있는 SHA-1 저장소, 명시적 사용자명이 있는 SSH origin과 GitHub HTTPS origin을 지원합니다. GitHub SSH 주소는 계정 선택에 따라 HTTPS 또는 SSH Agent를 사용하며 일반 SSH 서버는 비밀번호를 사용합니다. 단일 origin의 현재 브랜치와 같은 이름을 사용합니다. 별도 pushurl, URL 치환, 설정 include, 사용자 필터, 훅 설정 등은 거절합니다. 서버·경로·지문 변경은 삭제 후 재등록합니다. GitHub 이외의 키 인증 전용 서버, GitHub 외 HTTPS, SSH 인증서, 보안 키 전용 알고리즘, MFA, Git LFS, .git이 파일인 연결 작업 트리, 하위 모듈, 별도 태그 동기화는 지원 대상이 아닙니다. 로컬 설정에서 작성자를 찾지 못하면 ~/.gitconfig의 user.name과 user.email만 읽습니다.
 
 공개 배포 전 실제 서명/키체인 권한, LaunchAgent, macOS 14 실기기, 인증 UI, 대형 저장소 및 오류 복구를 확인하고 의존성 보안 업데이트·라이선스 고지·공증을 완료해야 합니다.
 

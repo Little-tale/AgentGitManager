@@ -1,8 +1,10 @@
 #include "AGM.h"
 #include <git2.h>
+#include <git2/sys/repository.h>
 #include <pthread.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 static pthread_once_t once = PTHREAD_ONCE_INIT;
 static void start(void) {
@@ -14,7 +16,7 @@ static void start(void) {
     git_libgit2_opts(GIT_OPT_SET_SEARCH_PATH, GIT_CONFIG_LEVEL_XDG, "/var/empty");
 }
 typedef struct {
-    const char *pin, *secret, *expected, *url;
+    const char *pin, *secret, *expected, *url, *spec;
     const agm_identity *identity;
     unsigned char *hash;
     int verified, attempted, failure, updated;
@@ -69,7 +71,12 @@ static int credentials(git_credential **out,const char *url,const char *user,uns
 static int negotiate(const git_push_update **updates,size_t count,void *payload) {
     Context *c=payload;
     char oid[GIT_OID_HEXSZ+1];
-    if (count!=1 || (*c->expected && strcmp(git_oid_tostr(oid,sizeof oid,&updates[0]->src),c->expected))) {
+    // The server's old tip is src; dst is the actual commit selected by libgit2.
+    const char *approved = c->spec + (c->spec[0] == '+');
+    if (strlen(approved) <= GIT_OID_HEXSZ || approved[GIT_OID_HEXSZ] != ':' ||
+        count != 1 || strncmp(git_oid_tostr(oid, sizeof oid, &updates[0]->dst), approved, GIT_OID_HEXSZ) ||
+        strcmp(updates[0]->dst_refname, approved + GIT_OID_HEXSZ + 1) ||
+        (*c->expected && strcmp(git_oid_tostr(oid, sizeof oid, &updates[0]->src), c->expected))) {
         c->failure=4;
         return -1;
     }
@@ -81,10 +88,54 @@ static int result(const char *ref,const char *status,void *payload) {
     if (status) c->failure=5;
     return 0;
 }
-int agm_transport(int mode,const char *bare,const char *url,const char *pin,
- const char *secret,const agm_identity *identity,const char *spec,const char *expected,unsigned char *fingerprint) {
+// Keep FETCH_HEAD and all local refs untouched until Swift revalidates the project.
+static int collect_tips(git_repository *repo, git_remote *remote, agm_tip_fn tip, void *context) {
+    const git_remote_head **heads;
+    size_t count;
+    if (!tip || git_remote_ls(&heads, &count, remote) < 0) return -1;
+
+    for (size_t i = 0; i < count; i++) {
+        const git_remote_head *head = heads[i];
+        const char *name = head->name;
+        if (strncmp(name, "refs/heads/", 11) || !strcmp(name, "refs/heads/HEAD")) continue;
+
+        int valid = 0;
+        git_commit *commit = NULL;
+        if (git_reference_name_is_valid(&valid, name) < 0 || !valid ||
+            git_commit_lookup(&commit, repo, &head->oid) < 0) return -1;
+        git_commit_free(commit);
+
+        char *ref = NULL;
+        if (asprintf(&ref, "refs/remotes/origin/%s", name + 11) < 0) return -1;
+
+        git_reference *old = NULL;
+        int rc = git_reference_lookup(&old, repo, ref);
+        if ((rc && rc != GIT_ENOTFOUND) || (old && !git_reference_target(old))) {
+            git_reference_free(old);
+            free(ref);
+            return -1;
+        }
+
+        // A concurrent writer must not be overwritten between lookup and update-ref.
+        if (!old || !git_oid_equal(git_reference_target(old), &head->oid)) {
+            char oid[GIT_OID_HEXSZ + 1], previous[GIT_OID_HEXSZ + 1];
+            git_oid zero = {{0}};
+            git_oid_tostr(oid, sizeof oid, &head->oid);
+            git_oid_tostr(previous, sizeof previous, old ? git_reference_target(old) : &zero);
+            tip(context, ref, oid, previous);
+        }
+        git_reference_free(old);
+        free(ref);
+    }
+    return 0;
+}
+
+int agm_transport(int mode,const char *gitdir,const char *url,const char *pin,
+ const char *secret,const agm_identity *identity,const char *spec,const char *expected,unsigned char *fingerprint,
+ agm_tip_fn tip, void *context) {
     pthread_once(&once,start);
-    Context c={pin,secret,expected,url,identity,fingerprint,0,0,0,0};
+    Context c={pin,secret,expected,url,spec,identity,fingerprint,0,0,0,0};
+    git_config *isolated = NULL;
     git_repository *repo=NULL;
     git_remote *remote=NULL;
     git_remote_callbacks callbacks=GIT_REMOTE_CALLBACKS_INIT;
@@ -92,8 +143,16 @@ int agm_transport(int mode,const char *bare,const char *url,const char *pin,
     callbacks.certificate_check=verify;
     callbacks.payload=&c;
     git_remote_create_options create=GIT_REMOTE_CREATE_OPTIONS_INIT;
-    int rc=git_repository_open_bare(&repo,bare);
-    if (rc<0) goto done;
+    int rc = 0;
+    if (mode == 2 || mode == 3) {
+        // Open this exact .git directory without searching parents or touching the worktree.
+        // Use an in-memory config for transport; never modify the project's config.
+        if (git_repository_open_bare(&repo, gitdir) < 0 ||
+            git_config_new(&isolated) < 0 || git_repository_set_config(repo, isolated) < 0) {
+            c.failure = 7;
+            goto done;
+        }
+    }
     create.repository=repo;
     create.flags=GIT_REMOTE_CREATE_SKIP_INSTEADOF;
     rc=git_remote_create_with_opts(&remote,url,&create);
@@ -106,14 +165,15 @@ int agm_transport(int mode,const char *bare,const char *url,const char *pin,
         callbacks.push_update_reference=result;
         opts.follow_redirects=GIT_REMOTE_REDIRECT_NONE;
         opts.callbacks=callbacks;
-        rc=git_remote_push(remote,&specs,&opts);
+        rc=git_remote_upload(remote,&specs,&opts);
         if (!c.failure && (rc==GIT_ENONFASTFORWARD || (!rc && !c.updated))) c.failure=5;
     } else if (mode==2) {
         git_fetch_options opts=GIT_FETCH_OPTIONS_INIT;
         opts.follow_redirects=GIT_REMOTE_REDIRECT_NONE;
         opts.callbacks=callbacks;
         opts.download_tags=GIT_REMOTE_DOWNLOAD_TAGS_NONE;
-        rc=git_remote_fetch(remote,&specs,&opts,NULL);
+        rc=git_remote_download(remote,&specs,&opts);
+        if (!rc && !c.failure && collect_tips(repo, remote, tip, context) < 0) c.failure = 7;
     } else {
         git_remote_connect_options opts=GIT_REMOTE_CONNECT_OPTIONS_INIT;
         opts.follow_redirects=GIT_REMOTE_REDIRECT_NONE;
@@ -123,6 +183,7 @@ int agm_transport(int mode,const char *bare,const char *url,const char *pin,
 done:
     git_remote_free(remote);
     git_repository_free(repo);
+    git_config_free(isolated);
     if (c.failure) return c.failure;
     if (rc==GIT_EAUTH || (rc==0 && !c.attempted && strncmp(url,"https://",8))) return 3;
     return rc<0 || !c.verified ? 6 : 0;
