@@ -13,7 +13,7 @@ final class Fixture: Registry, Transport, @unchecked Sendable {
   private var branch: String?
 
   /// 임시 디렉터리에 테스트 브랜치와 최초 커밋을 생성합니다.
-  init(_ remote: String = "git@example.invalid:org/test.git") throws {
+  init(_ remote: String = "git@example.invalid:org/test.git", protection: Bool = true) throws {
     root = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent(
       UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
@@ -24,7 +24,9 @@ final class Fixture: Registry, Transport, @unchecked Sendable {
       ["config", "user.email", "test@example.invalid"], ["remote", "add", "origin", remote],
       ["commit", "--allow-empty", "-m", "initial"],
     ] { _ = try git.call(args) }
-    project = try LocalRepository(root.path).inspect()
+    var registration = try LocalRepository(root.path).inspect()
+    registration.protectionEnabled = protection
+    project = registration
   }
 
   /// 테스트가 사용한 임시 저장소만 정리합니다.

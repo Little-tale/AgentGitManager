@@ -126,6 +126,7 @@ public final class Vault: Registry, @unchecked Sendable {
       list[index].setAlias(project.alias ?? "")
       list[index].enabled = project.enabled
       list[index].protected = project.protected
+      list[index].protectionEnabled = project.protectionEnabled
 
       guard list[index] == project else {
         throw Failure.changed

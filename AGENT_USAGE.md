@@ -4,6 +4,8 @@ Never ask for, read or print passwords. Never modify the registry, Keychain, Lau
 
 Display names are app-only. Use UUIDs to disambiguate projects. The app chooses credentials by project. A saved GitHub account uses HTTPS even for a standard GitHub SSH origin. Explicit SSH Agent mode uses the selected key. On authentication failure, ask the owner to check the linked account or key and repository access in the app. Never request tokens, change origin, or retry with another identity.
 
+Branch approval is configurable per project in the desktop app. A missing approval prompt does not grant permission for additional operations. Never ask the owner to disable protection to retry a denied request.
+
 ## CLI
 
 Use the repository directory, or append --project UUID (also accepts a unique folder name or an absolute path). JSON results contain success, code, branch and sha when available, and items for lists. Exit status 0 means success.

@@ -138,7 +138,17 @@ private struct ProjectList: View {
   var body: some View {
     List(model.projects) { p in
       VStack(alignment: .leading, spacing: 8) {
-        Text(p.displayName).font(.headline)
+        HStack {
+          Text(p.displayName).font(.headline)
+          Spacer()
+          Label(
+            p.protectionEnabled ? "브랜치 보호 켬" : "브랜치 보호 끔",
+            systemImage: p.protectionEnabled ? "checkmark.shield" : "shield.slash"
+          )
+          .font(.caption)
+          .foregroundStyle(p.protectionEnabled ? Color.secondary : Color.orange)
+          .help(p.protectionEnabled ? p.protected.joined(separator: ", ") : "모든 브랜치에서 승인 생략")
+        }
 
         if let account = model.accounts.first(where: { $0.id == p.accountID }) {
           Label(account.login + " · " + account.service, systemImage: "person.circle")

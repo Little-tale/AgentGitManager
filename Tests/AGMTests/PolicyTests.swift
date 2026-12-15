@@ -6,6 +6,21 @@ import XCTest
 
 /// 브랜치 승인과 충돌 처리 정책을 실제 로컬 저장소에서 검증합니다.
 final class PolicyTests: XCTestCase {
+  /// 승인 모드를 끈 프로젝트만 main 병합을 허용하고 Push 인증은 계속 요구합니다.
+  func testProtectionSwitch() async throws {
+    for enabled in [false, true] {
+      let fixture = try Fixture(protection: enabled)
+      let manager = fixture.manager()
+      _ = try fixture.git.call(["switch", "-c", "main"])
+
+      let merge = await manager.run(fixture.request(.merge, "feature"))
+      XCTAssertEqual(merge.code, enabled ? "approvalDenied" : "ok")
+
+      let push = await manager.run(fixture.request(.push))
+      XCTAssertEqual(push.code, enabled ? "approvalDenied" : "keychain")
+    }
+  }
+
   /// 미등록 경로와 승인 거부, 승인 중 변경 및 원격 주소 교체를 검사합니다.
   func testPolicy() async throws {
     let f = try Fixture()

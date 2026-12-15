@@ -15,7 +15,7 @@ Codex나 Claude Code가 CLI 또는 MCP로 작업을 요청하면 앱이 대상 �
 | Git 작업 | 상태·브랜치 조회, Fetch, Pull, Push, upstream 설정, Merge, Rebase, 충돌 조회·계속·취소 |
 | AI 연동 | CLI와 MCP stdio, Codex·Claude Code 설정 예시 |
 
-**[AgentGitManager 0.1.1 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.1/AgentGitManager-0.1.1-arm64.dmg)**
+**[AgentGitManager 0.1.2 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.2/AgentGitManager-0.1.2-arm64.dmg)**
 
 macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이번 릴리스에는 Intel용 DMG가 포함되지 않습니다. [최신 릴리스 및 SHA256 확인](https://github.com/Little-tale/AgentGitManager/releases/latest)
 
@@ -28,7 +28,7 @@ macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이
 
 ### 로그인 서비스가 시작되지 않을 때
 
-0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.1 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
+0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.2 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
 
 시스템 설정에서 백그라운드 실행을 허용했다면 앱으로 돌아오세요. 서비스 응답이 없으면 최대 12초 뒤 **로그인 서비스 복구**가 표시됩니다. 진행 중인 Git 작업이 없을 때 누르세요. 다른 앱의 로그인 항목은 초기화할 필요가 없습니다.
 
@@ -86,7 +86,10 @@ AI 도구에는 다음처럼 요청할 수 있습니다.
 
 ## 승인과 권한
 
-- 기본 보호 대상은 `main`, `master`, `dev`, `release`, `release/*`입니다. 변경 대상이 보호 브랜치이면 macOS 사용자 인증이 필요합니다.
+**프로젝트 관리 → 편집 → 브랜치 보호**에서 **보호 브랜치 변경 시 macOS 승인 요청**을 켜거나 끈 뒤 저장하세요. 프로젝트 목록에 현재 상태가 표시됩니다.
+
+- 새 프로젝트는 기본으로 켜져 있으며 `main`, `master`, `dev`, `release`, `release/*`를 보호합니다. 특정 브랜치만 보호하려면 목록을 쉼표로 구분해 편집하세요.
+- 끄면 해당 프로젝트의 모든 브랜치에서 앱의 승인 요청을 생략합니다. 다시 켜면 저장했던 목록을 사용합니다. GitHub 등 서버의 보호 설정은 그대로 유지됩니다.
 - **같은 macOS 사용자로 실행한 다른 프로세스도 요청할 수 있습니다.** 보호되지 않은 브랜치의 변경은 별도 승인 없이 실행될 수 있습니다. 필요한 저장소만 등록하고 서버의 브랜치 보호도 설정하세요.
 - Pull은 기본적으로 fast-forward only입니다. 일반 강제 Push는 제공하지 않습니다. 기존 커밋을 덮어쓸 수 있는 lease 요청에는 예상 원격 SHA가 필요합니다.
 - 파일 편집, 스테이징, 일반 커밋은 기존 Git 도구에서 진행합니다. 연결 작업 트리, Git LFS, 별도 pushurl 등 제약은 [SECURITY.md](SECURITY.md)를 참고하세요.

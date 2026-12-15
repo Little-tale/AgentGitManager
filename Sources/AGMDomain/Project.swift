@@ -23,7 +23,21 @@ public struct Project: Codable, Sendable, Identifiable, Equatable {
   public var accountID: UUID?
   public var agentFingerprint: String?
   public var enabled = true
-  public var protected = ["main", "master", "dev", "release", "release/*"]
+  public static let defaultRules = ["main", "master", "dev", "release", "release/*"]
+  public var protected = Self.defaultRules
+  private var protectionDisabled: Bool?
+
+  /// 이전 등록은 기존 규칙을 그대로 적용하며 명시적으로 꺼도 규칙은 보존합니다.
+  public var protectionEnabled: Bool {
+    get { protectionDisabled != true && !protected.isEmpty }
+    set {
+      if newValue && protected.isEmpty {
+        protected = Self.defaultRules
+      }
+
+      protectionDisabled = newValue || protected.isEmpty ? nil : true
+    }
+  }
 
   public var name: String { URL(fileURLWithPath: path).lastPathComponent }
 
@@ -44,8 +58,13 @@ public struct Project: Codable, Sendable, Identifiable, Equatable {
     self.pin = pin
   }
 
-  /// 정확한 브랜치 이름 또는 슬래시 뒤의 와일드카드 규칙을 검사합니다.
+  /// 사용자가 승인 모드를 켜고 대상 브랜치가 규칙에 해당할 때 인증을 요청합니다.
   public func protects(_ branch: String) -> Bool {
+    protectionEnabled && matchesRule(branch)
+  }
+
+  /// 승인 모드와 독립적으로 Push 시 원격 변경을 감지할 브랜치를 판별합니다.
+  public func matchesRule(_ branch: String) -> Bool {
     protected.contains {
       $0 == branch || ($0.hasSuffix("/*") && branch.hasPrefix(String($0.dropLast())))
     }

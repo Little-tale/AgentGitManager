@@ -63,7 +63,7 @@ public struct SSHTransport: Sendable {
     let expected =
       lease
       ?? head.flatMap {
-        p.protects($0.branch) ? ($0.target ?? String(repeating: "0", count: 40)) : nil
+        p.matchesRule($0.branch) ? ($0.target ?? String(repeating: "0", count: 40)) : nil
       }
 
     /// 서버 지문 검증을 통과해야 C 전송기가 서명 콜백을 호출합니다.

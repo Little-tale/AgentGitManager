@@ -32,7 +32,9 @@ struct ProjectEditor: View {
   }
 
   var valid: Bool {
-    patterns.allSatisfy { Branch.valid($0.hasSuffix("/*") ? String($0.dropLast(2)) : $0) }
+    !patterns.isEmpty && patterns.allSatisfy {
+      Branch.valid($0.hasSuffix("/*") ? String($0.dropLast(2)) : $0)
+    }
   }
 
   private var needsCheck: Bool {
@@ -48,7 +50,7 @@ struct ProjectEditor: View {
   }
 
   private var ready: Bool {
-    guard valid else {
+    guard !project.protectionEnabled || valid else {
       return false
     }
 
@@ -199,9 +201,25 @@ struct ProjectEditor: View {
         agentSection
       }
 
-      Section("보호 브랜치 (쉼표로 구분)") {
-        TextField("main, release/*", text: $rules)
-        Text("보호 대상 외에는 AI가 별도 승인 없이 Push·Merge·Rebase 및 명시적 lease 갱신을 실행할 수 있습니다.")
+      Section("브랜치 보호") {
+        Toggle("보호 브랜치 변경 시 macOS 승인 요청", isOn: $project.protectionEnabled)
+          .toggleStyle(.switch)
+          .onChange(of: project.protectionEnabled) {
+            if project.protectionEnabled && !valid {
+              rules = project.protected.joined(separator: ", ")
+            }
+          }
+
+        if project.protectionEnabled {
+          TextField("보호 브랜치", text: $rules, prompt: Text("main, release, release/*"))
+          Text(valid ? "쉼표로 구분하세요. 목록 밖의 브랜치는 승인 없이 변경할 수 있습니다."
+            : "브랜치 이름 또는 release/* 형식의 규칙을 하나 이상 입력하세요.")
+            .foregroundStyle(valid ? Color.secondary : Color.red)
+        } else {
+          Label("끄면 AI 등 같은 사용자 계정의 도구가 모든 브랜치에서 승인 없이 Push, Pull, Merge, Rebase를 실행할 수 있습니다.",
+            systemImage: "exclamationmark.triangle")
+            .foregroundStyle(.orange)
+        }
       }
 
       if !model.message.isEmpty {
@@ -217,7 +235,11 @@ struct ProjectEditor: View {
         Spacer()
         Button(existing ? "저장" : "연결 확인 및 등록") {
           project.setAlias(alias)
-          project.protected = patterns
+
+          if valid {
+            project.protected = patterns
+          }
+
           var updated = project
 
           if updated.accountID != nil && updated.remote.isGitHub {

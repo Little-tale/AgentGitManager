@@ -22,6 +22,8 @@ final class ProjectTests: XCTestCase {
     var edited = original
     XCTAssertEqual(original.displayName, "original")
     XCTAssertNil(original.agentFingerprint)
+    XCTAssertTrue(original.protects("main"))
+    XCTAssertTrue(original.protects("release/1"))
 
     edited.setAlias("  개인 프로젝트  ")
     let data = try JSONEncoder().encode(edited)
@@ -31,6 +33,35 @@ final class ProjectTests: XCTestCase {
 
     saved.setAlias("  \n ")
     XCTAssertEqual(saved, original)
+  }
+
+  /// 승인 모드를 저장하고 복원해도 사용자 규칙과 원격 대조 대상은 유지됩니다.
+  func testProtectionRoundTrip() throws {
+    let remote = try Remote("git@github.com:owner/repo.git")
+    var project = Project(path: "/repo", identity: "1", remote: remote)
+    XCTAssertTrue(project.protects("main"))
+
+    project.protected = ["stable", "release/*"]
+    project.protectionEnabled = false
+    let data = try JSONEncoder().encode(project)
+    var saved = try JSONDecoder().decode(Project.self, from: data)
+
+    XCTAssertFalse(saved.protects("stable"))
+    XCTAssertFalse(saved.protects("release/2"))
+    XCTAssertTrue(saved.matchesRule("release/2"))
+    XCTAssertTrue(saved.enabled)
+
+    saved.protectionEnabled = true
+    XCTAssertEqual(saved.protected, project.protected)
+    XCTAssertTrue(saved.protects("stable"))
+    XCTAssertTrue(saved.protects("release/2"))
+    XCTAssertFalse(saved.protects("main"))
+
+    saved.protected = []
+    XCTAssertFalse(saved.protectionEnabled)
+
+    saved.protectionEnabled = true
+    XCTAssertTrue(saved.protects("main"))
   }
 
   /// 같은 별칭이나 다른 프로젝트의 UUID를 별칭으로 지정해도 실제 선택자는 유지됩니다.
