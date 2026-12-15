@@ -66,16 +66,35 @@ public enum Wire {
     Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
   }
 
-  /// 지정한 연결로 응답을 기다린 뒤 성공 여부와 관계없이 연결을 해제합니다.
-  static func send(_ request: Request, connection: NSXPCConnection) -> Response {
+  /// 연결 확인이 끝난 뒤에만 Git 요청을 전송해 늦게 시작한 서비스의 지연 실행을 막습니다.
+  static func send(
+    _ request: Request, connection: NSXPCConnection,
+    connectionTimeout: DispatchTimeInterval = .seconds(5)
+  ) -> Response {
     connection.remoteObjectInterface = NSXPCInterface(with: AGMEndpoint.self)
     connection.resume()
 
     defer { connection.invalidate() }
+    let handshake = Answer()
     let answer = Answer()
-    let proxy =
-      connection.remoteObjectProxyWithErrorHandler { _ in answer.finish(nil) } as? AGMEndpoint
-    proxy?.invoke(json(request)) { answer.finish($0) }
+    let proxy = connection.remoteObjectProxyWithErrorHandler { _ in
+      handshake.finish(nil)
+      answer.finish(nil)
+    }
+
+    guard let endpoint = proxy as? AGMEndpoint else {
+      return Response(.unavailable)
+    }
+
+    endpoint.checkReady { _, _ in handshake.finish(Response()) }
+
+    guard handshake.wait(timeout: connectionTimeout).success else {
+      return Response(.unavailable)
+    }
+
+    endpoint.invoke(json(request)) { data in
+      answer.finish(try? JSONDecoder().decode(Response.self, from: data))
+    }
 
     return answer.wait()
   }
@@ -96,15 +115,20 @@ private final class Answer: @unchecked Sendable {
   private let lock = NSLock()
   private var result: Response?
 
-  /// 응답 데이터를 해석하고 대기 중인 호출자를 깨웁니다.
-  func finish(_ data: Data?) {
-    lock.withLock { result = data.flatMap { try? JSONDecoder().decode(Response.self, from: $0) } }
+  /// 응답과 연결 종료가 겹치면 먼저 도착한 결과를 유지합니다.
+  func finish(_ response: Response?) {
+    lock.withLock {
+      if result == nil {
+        result = response ?? Response(.unavailable)
+      }
+    }
+
     semaphore.signal()
   }
 
-  /// 최대 5분간 대기하며 응답을 받지 못하면 unavailable을 반환합니다.
-  func wait() -> Response {
-    guard semaphore.wait(timeout: .now() + 300) == .success else {
+  /// 서비스 연결과 실제 작업의 대기 시간을 구분합니다.
+  func wait(timeout: DispatchTimeInterval = .seconds(300)) -> Response {
+    guard semaphore.wait(timeout: .now() + timeout) == .success else {
       return Response(.unavailable)
     }
 

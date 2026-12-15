@@ -6,6 +6,8 @@ Display names are app-only. Use UUIDs to disambiguate projects. The app chooses 
 
 Branch approval is configurable per project in the desktop app. A missing approval prompt does not grant permission for additional operations. Never ask the owner to disable protection to retry a denied request.
 
+The updated Release clients check the login service for up to 5 seconds before sending a Git request. The operation itself can take up to 300 seconds to return a response. If you receive `unavailable`, check the service and the operation history before retrying. Do not assume a mutation was never sent. Restart a long-running MCP client after upgrading to use the updated helper.
+
 ## CLI
 
 Use the repository directory, or append --project UUID (also accepts a unique folder name or an absolute path). JSON results contain success, code, branch and sha when available, and items for lists. Exit status 0 means success.

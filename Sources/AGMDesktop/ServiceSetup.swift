@@ -10,8 +10,6 @@
     @State private var checking = false
     @State private var failed = false
     @State private var removing = false
-    @State private var updateParent = ProcessInfo.processInfo.environment["AGM_UPDATE_PARENT"]
-      .flatMap { Int32($0) }
 
     private let previous = SMAppService.agent(plistName: Wire.name + ".plist")
 
@@ -67,7 +65,7 @@
             SMAppService.openSystemSettingsLoginItems()
           }
         } else if failed {
-          Text("서비스가 응답하지 않습니다. 설치 디스크를 모두 추출하고 응용 프로그램에 앱 한 개만 남긴 뒤 다시 시도하세요.")
+          Text("로그인 서비스에 연결하지 못했습니다. 진행 중인 Git 작업이 없을 때 서비스를 복구하세요.")
           Button("로그인 서비스 복구") { start(repair: true) }
         } else {
           Text("로그인할 때 메뉴바 앱을 실행하고 이 Mac의 같은 사용자로 실행한 도구에 Git 작업을 허용합니다.")
@@ -90,11 +88,12 @@
 
       status = service.status
 
-      if status == .enabled && !failed {
-        let parent = updateParent
-        updateParent = nil
-        start(repair: parent != nil, waitingFor: parent)
+      guard !failed, status == .enabled else {
+        return
       }
+
+      let parent = model.takeUpdateParent()
+      start(repair: parent != nil, waitingFor: parent)
     }
 
     /// 기존 작업은 명시적 복구 또는 배포판 이전 시에만 해제합니다.
@@ -124,6 +123,15 @@
               try await Task.sleep(for: .milliseconds(100))
             }
 
+            if let old = NSRunningApplication(processIdentifier: parent),
+              old.bundleIdentifier == Bundle.main.bundleIdentifier, !old.isTerminated
+            {
+              failed = true
+              model.message = "이전 앱이 아직 실행 중입니다. 종료한 뒤 로그인 서비스를 복구하세요."
+
+              return
+            }
+
             guard service.status == .enabled else {
               return
             }
@@ -133,18 +141,22 @@
             try await service.unregister()
           }
 
-          if service.status != .enabled {
+          UserDefaults.standard.set(true, forKey: "showProjectSetup")
+
+          if service.status != .enabled && service.status != .requiresApproval {
             if distribution && (previous.status == .enabled || previous.status == .requiresApproval) {
               try await previous.unregister()
             }
 
-            UserDefaults.standard.set(true, forKey: "showProjectSetup")
             try service.register()
-          } else {
-            UserDefaults.standard.set(true, forKey: "showProjectSetup")
           }
 
-          guard service.status != .requiresApproval else {
+          guard service.status == .enabled else {
+            if service.status != .requiresApproval {
+              failed = true
+              UserDefaults.standard.removeObject(forKey: "showProjectSetup")
+            }
+
             return
           }
 
@@ -159,6 +171,7 @@
         } catch {
           if service.status != .requiresApproval {
             UserDefaults.standard.removeObject(forKey: "showProjectSetup")
+            failed = true
             model.message = "로그인 서비스를 설정하지 못했습니다. " + error.localizedDescription
           }
         }

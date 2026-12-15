@@ -37,6 +37,19 @@ import SwiftUI
 
   #if DEBUG
     private var debugListener: DebugListener?
+  #else
+    private(set) var launch = ServiceLaunch(environment: ProcessInfo.processInfo.environment)
+
+    /// 설정 창이 다시 만들어져도 같은 업데이트로 두 번 등록하지 않습니다.
+    func takeUpdateParent() -> pid_t? {
+      guard case .update(let parent) = launch else {
+        return nil
+      }
+
+      launch = .setup
+
+      return parent
+    }
   #endif
 
   public var bundledService: Bool {
@@ -77,7 +90,7 @@ import SwiftUI
       }
     #else
 
-      guard ProcessInfo.processInfo.environment["AGM_LAUNCHED"] == "1" else {
+      guard launch == .agent else {
         return
       }
 

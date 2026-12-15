@@ -172,9 +172,8 @@ extension DesktopModel {
           let options = NSWorkspace.OpenConfiguration()
           options.createsNewApplicationInstance = true
           options.promptsUserIfNeeded = true
-          options.environment = [
-            "AGM_UPDATE_PARENT": String(ProcessInfo.processInfo.processIdentifier)
-          ]
+          options.environment = ServiceLaunch.restartEnvironment(
+            parent: ProcessInfo.processInfo.processIdentifier)
 
           let opened = try await NSWorkspace.shared.openApplication(at: app, configuration: options)
 

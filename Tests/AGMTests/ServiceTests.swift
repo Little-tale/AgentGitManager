@@ -24,7 +24,7 @@ final class ServiceTests: XCTestCase {
   #endif
 
   /// 익명 XPC 연결에서 요청과 응답이 왕복하는지 검사합니다.
-  func testXPC() throws {
+  @MainActor func testXPC() async throws {
     let listener = NSXPCListener.anonymous()
     let service = Endpoint { r in Response(items: [r.action.rawValue]) }
     listener.delegate = service
@@ -35,10 +35,49 @@ final class ServiceTests: XCTestCase {
       withExtendedLifetime(service) {}
     }
 
-    let response = Wire.send(
-      Request(.status, project: "fixture"),
-      connection: NSXPCConnection(listenerEndpoint: listener.endpoint))
+    let endpoint = listener.endpoint
+    let response = await Task.detached {
+      Wire.send(
+        Request(.status, project: "fixture"),
+        connection: NSXPCConnection(listenerEndpoint: endpoint))
+    }.value
+
     XCTAssertEqual(response.items, ["status"])
+  }
+
+  /// 서비스가 응답하지 않으면 쓰기 요청을 전송하지 않고 연결을 종료합니다.
+  @MainActor func testUnavailableBeforeInvocation() async {
+    let listener = NSXPCListener.anonymous()
+    let service = Endpoint { request in
+      XCTAssertEqual(request.action, .status)
+
+      return Response()
+    }
+    listener.delegate = service
+    let endpoint = listener.endpoint
+
+    let failed = await Task.detached {
+      Wire.send(
+        Request(.push, project: "fixture"),
+        connection: NSXPCConnection(listenerEndpoint: endpoint), connectionTimeout: .milliseconds(100))
+    }.value
+
+    XCTAssertEqual(failed.code, "unavailable")
+
+    listener.resume()
+
+    defer {
+      listener.invalidate()
+      withExtendedLifetime(service) {}
+    }
+
+    let recovered = await Task.detached {
+      Wire.send(
+        Request(.status, project: "fixture"),
+        connection: NSXPCConnection(listenerEndpoint: endpoint))
+    }.value
+
+    XCTAssertTrue(recovered.success)
   }
 
   /// 준비 확인은 Git 처리기를 호출하지 않으며 응답 없는 연결은 만료됩니다.
