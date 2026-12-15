@@ -20,7 +20,7 @@ public struct MenuContent: View {
     #endif
     Text("등록 프로젝트 \(model.projects.count)개 · 승인 대기 \(model.pending)건")
     if let version = model.newVersion {
-      Button("새 버전 \(version) 다운로드…") { NSWorkspace.shared.open(ReleaseCheck.releases) }
+      Button("새 버전 \(version) 설치…") { show(.settings) }
     }
 
     Divider()
@@ -32,7 +32,7 @@ public struct MenuContent: View {
 
     Divider()
     Button(model.paused ? "재개" : "일시 중지") { model.paused.toggle() }
-    Button("종료") { NSApp.terminate(nil) }
+    Button("종료") { NSApp.terminate(nil) }.disabled(model.installingUpdate)
   }
 }
 
@@ -98,7 +98,25 @@ public struct ManagerView: View {
                 Button(model.checkingUpdate ? "확인 중…" : "업데이트 확인") {
                   Task { await model.checkUpdates() }
                 }.disabled(model.checkingUpdate)
+                if let version = model.newVersion, model.canInstallUpdate {
+                  Button("\(version) 설치 후 재시작") {
+                    Task { await model.installUpdate() }
+                  }
+                  .buttonStyle(.borderedProminent)
+                  .disabled(model.checkingUpdate || model.activeRequests > 0 || model.busy || model.paused)
+                }
+
                 Link("GitHub Releases 열기", destination: ReleaseCheck.releases)
+              }
+
+              if model.installingUpdate {
+                ProgressView().controlSize(.small)
+              } else if model.newVersion != nil && model.canInstallUpdate {
+                if model.paused {
+                  Text("일시 중지를 해제한 뒤 설치하세요.")
+                } else if model.activeRequests > 0 || model.busy {
+                  Text("진행 중인 작업이 끝나면 설치할 수 있습니다.")
+                }
               }
 
               if !model.updateStatus.isEmpty {
@@ -119,6 +137,7 @@ public struct ManagerView: View {
         }
       }.navigationTitle(selection.rawValue)
     }
+    .disabled(model.installingUpdate)
     .frame(minWidth: 760, minHeight: 460)
     .sheet(item: $model.draft) { p in ProjectEditor(model: model, project: p) }
     .alert(

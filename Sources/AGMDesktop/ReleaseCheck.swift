@@ -1,4 +1,7 @@
+import AGMWire
+import AppKit
 import Foundation
+import ServiceManagement
 
 /// 공개 저장소의 정식 릴리스에서 현재 Mac용으로 게시된 DMG만 식별합니다.
 struct ReleaseCheck: Decodable, Sendable {
@@ -92,7 +95,7 @@ extension DesktopModel {
 
   /// 네트워크 오류가 발생해도 이전에 발견한 업데이트 정보는 유지합니다.
   func checkUpdates() async {
-    guard !checkingUpdate else {
+    guard !checkingUpdate, !installingUpdate else {
       return
     }
 
@@ -116,5 +119,84 @@ extension DesktopModel {
         updateStatus = "업데이트를 확인하지 못했습니다. 잠시 후 다시 시도하세요."
       }
     }
+  }
+}
+
+/// 설치된 정식 메뉴바 서비스에서만 사용자가 선택한 업데이트를 실행합니다.
+extension DesktopModel {
+  var canInstallUpdate: Bool {
+    let app = Bundle.main.bundleURL
+    let parent = app.deletingLastPathComponent().standardizedFileURL.path
+    let home = FileManager.default.homeDirectoryForCurrentUser
+    let manifest = app.appendingPathComponent("Contents/Library/LaunchAgents/" + Wire.name + ".agent.plist")
+
+    return online && bundledService && FileManager.default.fileExists(atPath: manifest.path)
+      && ["/Applications", home.appendingPathComponent("Applications").path].contains(parent)
+      && SMAppService.agent(plistName: Wire.name + ".agent.plist").status == .enabled
+  }
+
+  /// Git 작업 중에는 설치를 시작하지 않고 교체 중에는 새 작업을 받지 않습니다.
+  func installUpdate() async {
+    guard let version = newVersion, canInstallUpdate, !checkingUpdate, !installingUpdate,
+      !busy, !paused, activeRequests == 0, draft == nil
+    else {
+      return
+    }
+
+    installingUpdate = true
+    updateStatus = "설치 파일을 내려받고 서명과 공증을 확인하고 있습니다…"
+
+    do {
+      let app = Bundle.main.bundleURL
+      let identity = try app.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier
+      let installer = try UpdateInstaller(app: app, version: version, team: UpdateInstaller.signingTeam())
+      let folder = try await installer.prepare()
+      var preserveBackup = false
+
+      defer {
+        if !preserveBackup {
+          try? FileManager.default.removeItem(at: folder)
+        }
+      }
+
+      let current = try app.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier
+
+      guard canInstallUpdate, !paused, let identity, identity.isEqual(current) else {
+        throw UpdateFailure.permission
+      }
+
+      updateStatus = "앱을 교체하고 다시 시작하고 있습니다…"
+
+      do {
+        try await installer.replace(in: folder) {
+          let options = NSWorkspace.OpenConfiguration()
+          options.createsNewApplicationInstance = true
+          options.promptsUserIfNeeded = true
+          options.environment = [
+            "AGM_UPDATE_PARENT": String(ProcessInfo.processInfo.processIdentifier)
+          ]
+
+          let opened = try await NSWorkspace.shared.openApplication(at: app, configuration: options)
+
+          guard opened.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+            !opened.isTerminated else {
+            throw UpdateFailure.restart
+          }
+        }
+      } catch {
+        if case UpdateFailure.rollback = error {
+          preserveBackup = true
+        }
+
+        throw error
+      }
+    } catch {
+      updateStatus = "설치 실패 · " + error.localizedDescription
+      installingUpdate = false
+
+      return
+    }
+
+    NSApp.terminate(nil)
   }
 }

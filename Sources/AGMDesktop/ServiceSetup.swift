@@ -10,6 +10,8 @@
     @State private var checking = false
     @State private var failed = false
     @State private var removing = false
+    @State private var updateParent = ProcessInfo.processInfo.environment["AGM_UPDATE_PARENT"]
+      .flatMap { Int32($0) }
 
     private let previous = SMAppService.agent(plistName: Wire.name + ".plist")
 
@@ -89,12 +91,14 @@
       status = service.status
 
       if status == .enabled && !failed {
-        start(repair: false)
+        let parent = updateParent
+        updateParent = nil
+        start(repair: parent != nil, waitingFor: parent)
       }
     }
 
     /// 기존 작업은 명시적 복구 또는 배포판 이전 시에만 해제합니다.
-    private func start(repair: Bool) {
+    private func start(repair: Bool, waitingFor parent: pid_t? = nil) {
       guard !checking else {
         return
       }
@@ -109,6 +113,22 @@
         }
 
         do {
+          if let parent {
+            for _ in 0..<50 {
+              guard let old = NSRunningApplication(processIdentifier: parent),
+                old.bundleIdentifier == Bundle.main.bundleIdentifier, !old.isTerminated
+              else {
+                break
+              }
+
+              try await Task.sleep(for: .milliseconds(100))
+            }
+
+            guard service.status == .enabled else {
+              return
+            }
+          }
+
           if repair && service.status == .enabled {
             try await service.unregister()
           }

@@ -11,6 +11,8 @@ import SwiftUI
   @Published public var newVersion: String?
   @Published var updateStatus = ""
   @Published var checkingUpdate = false
+  @Published var installingUpdate = false
+  @Published private(set) var activeRequests = 0
   @Published var automaticUpdates =
     UserDefaults.standard.object(forKey: "automaticUpdates") as? Bool ?? true
   {
@@ -116,6 +118,14 @@ import SwiftUI
 
   /// 요청을 처리하고 일시 중지로 거절한 요청까지 실행 기록에 남깁니다.
   private func handle(_ request: Request) async -> Response {
+    guard !installingUpdate else {
+      return Response(.busy)
+    }
+
+    activeRequests += 1
+
+    defer { activeRequests -= 1 }
+
     let name =
       request.action == .projects
       ? "—" : Manager.resolve(request.project, in: projects)?.displayName ?? "—"
