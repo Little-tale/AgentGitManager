@@ -230,7 +230,11 @@ struct ProjectEditor: View {
       }
 
       if !model.message.isEmpty {
-        Text(model.message).foregroundStyle(.red)
+        Text(model.message).foregroundStyle(.red).textSelection(.enabled)
+
+        if let failure = model.lastFailure {
+          Button("로그 복사") { failure.copyLog() }
+        }
       }
 
       HStack {

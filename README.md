@@ -15,7 +15,7 @@ Codex나 Claude Code가 CLI 또는 MCP로 작업을 요청하면 앱이 대상 �
 | Git 작업 | 상태·브랜치 조회, Fetch, Pull, Push, upstream 설정, Merge, Rebase, 충돌 조회·계속·취소 |
 | AI 연동 | CLI와 MCP stdio, Codex·Claude Code 설정 예시 |
 
-**[AgentGitManager 0.1.6 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.6/AgentGitManager-0.1.6-arm64.dmg)**
+**[AgentGitManager 0.1.7 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.7/AgentGitManager-0.1.7-arm64.dmg)**
 
 macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이번 릴리스에는 Intel용 DMG가 포함되지 않습니다. [최신 릴리스 및 SHA256 확인](https://github.com/Little-tale/AgentGitManager/releases/latest)
 
@@ -28,7 +28,7 @@ macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이
 
 ### 로그인 서비스가 시작되지 않을 때
 
-0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.6 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
+0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.7 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
 
 앱 내 업데이트 직후 메뉴바가 보이는데 CLI와 MCP가 모두 응답하지 않으면 진행 중인 Git 작업이 없는지 먼저 확인하세요. 메뉴바에서 **종료**를 선택하고 응용 프로그램 폴더의 앱을 다시 엽니다. **로그인 서비스 시작**이 보이면 누르세요. 기존 서비스 등록이 남아 있으면 앱이 연결을 확인합니다.
 
@@ -104,6 +104,12 @@ AI 도구에는 다음처럼 요청할 수 있습니다.
 - Fetch와 Pull은 프로젝트의 `.git`에 있는 객체를 재사용하고 원격과 차이를 확인합니다. Fetch는 `origin/*` 추적 브랜치를 갱신하며 작업 파일, 로컬 브랜치, 태그, `FETCH_HEAD`를 유지합니다. Push는 요청을 검증할 때 확인한 커밋 SHA를 직접 사용합니다.
 - Pull은 기본적으로 fast-forward only입니다. 일반 강제 Push는 제공하지 않습니다. 기존 커밋을 덮어쓸 수 있는 lease 요청에는 예상 원격 SHA가 필요합니다.
 - 파일 편집, 스테이징, 일반 커밋은 기존 Git 도구에서 진행합니다. 연결 작업 트리, Git LFS, 별도 pushurl 등 제약은 [SECURITY.md](SECURITY.md)를 참고하세요.
+
+## 오류 로그 공유
+
+프로젝트 추가나 연결 확인에서 `unsupported`가 뜨면 **로그 복사**를 누르세요. 창을 닫았거나 AI 도구에서 오류가 났다면 **실행 기록**에서 해당 작업의 **로그 복사**를 누릅니다. 복사한 내용을 확인한 뒤 지원 요청에 붙여 넣으세요. 앱에서 자동으로 보내지 않습니다.
+
+0.1.7부터 저장소 설정(local)과 작업 트리 설정(worktree)을 구분하고 차단된 규칙을 표시합니다. 예전 기록에 원인이 없다면 업데이트 후 프로젝트 추가나 연결 확인을 다시 시도하세요.
 
 ## 업데이트
 

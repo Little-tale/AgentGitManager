@@ -52,3 +52,7 @@ agm_list_projects takes no arguments. All other tools require project. agm_statu
 ## Git 훅
 
 훅 실행 여부는 사용자가 프로젝트 편집 화면에서만 설정합니다. CLI와 MCP에서 이를 변경하거나 우회할 수 없습니다. 기본값은 꺼짐입니다. `prePushFailed`가 반환되면 전송이 중단됐으므로 프로젝트의 pre-push 검사와 실행 환경을 확인하세요. `partial`이면 원격 변경이 이미 반영됐을 수 있으므로 재시도 전에 원격 상태를 확인하세요.
+
+## 지원하지 않는 작업 진단
+
+`code`가 `unsupported`이면 응답의 선택적 `diagnostic` 필드에서 설정 범위와 차단된 규칙을 확인하세요. 앱의 **실행 기록 → 로그 복사**에서도 확인할 수 있습니다. 사용자에게 전체 Git 설정이나 인증정보를 요청하지 마세요.

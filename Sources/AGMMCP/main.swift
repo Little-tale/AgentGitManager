@@ -25,7 +25,7 @@ func handle(_ line: String) -> Object? {
     output["result"] = [
       "protocolVersion": ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].contains(version)
         ? version : "2025-06-18",
-      "serverInfo": ["name": "AgentGitManager", "version": "0.1.6"],
+      "serverInfo": ["name": "AgentGitManager", "version": "0.1.7"],
       "capabilities": ["tools": Object()],
     ]
 

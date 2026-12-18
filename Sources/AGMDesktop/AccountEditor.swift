@@ -16,6 +16,7 @@ struct AccountEditor: View {
   @State private var confirmed = false
   @State private var code = ""
   @State private var errorMessage = ""
+  @State private var failure: Activity?
   @State private var job: Task<Void, Never>?
 
   private var ready: Bool {
@@ -95,6 +96,10 @@ struct AccountEditor: View {
 
         if !errorMessage.isEmpty {
           Text(errorMessage).foregroundStyle(.red)
+
+          if let failure {
+            Button("로그 복사") { failure.copyLog() }
+          }
         }
       }.formStyle(.grouped)
 
@@ -158,6 +163,7 @@ struct AccountEditor: View {
   /// 인증 도중 취소하면 폴링을 중단하고 민감한 응답은 화면에 표시하지 않습니다.
   private func submit() {
     errorMessage = ""
+    failure = nil
     job = Task { [vault = model.vault, password = secret, target = verified, login, server] in
       defer {
         job = nil
@@ -191,6 +197,10 @@ struct AccountEditor: View {
         secret = ""
         model.reload()
         dismiss()
+      } catch let issue as UnsupportedIssue {
+        let entry = model.recordFailure(issue, action: "계정 저장")
+        failure = entry
+        errorMessage = entry.summary
       } catch Failure.changed {
         errorMessage = "이미 등록된 계정이거나 편집 중인 계정과 다른 사용자입니다."
       } catch Failure.keychain {

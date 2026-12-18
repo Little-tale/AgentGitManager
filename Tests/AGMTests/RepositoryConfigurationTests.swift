@@ -29,7 +29,9 @@ final class RepositoryConfigurationTests: XCTestCase {
       _ = try fixture.git.call(["config", "--worktree", key, "/dev/null"])
 
       XCTAssertThrowsError(try repo.validate(fixture.project)) { error in
-        XCTAssertEqual(error as? Failure, .unsupported, key)
+        let explanation = (error as? UnsupportedIssue)?.explanation ?? ""
+        XCTAssertTrue(explanation.contains("worktree"))
+        XCTAssertTrue(explanation.contains(key.lowercased()))
       }
     }
   }
@@ -42,7 +44,8 @@ final class RepositoryConfigurationTests: XCTestCase {
     _ = try fixture.git.call(["config", "--local", "extensions.worktreeConfigExtra", "true"])
 
     XCTAssertThrowsError(try repo.inspect()) { error in
-      XCTAssertEqual(error as? Failure, .unsupported)
+      let explanation = (error as? UnsupportedIssue)?.explanation ?? ""
+      XCTAssertTrue(explanation.contains("extensions.*"))
     }
   }
 }

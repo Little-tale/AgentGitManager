@@ -27,7 +27,14 @@ import SwiftUI
   @Published var pending = 0
   @Published var history = Activity.load()
   @Published var paused = false
-  @Published var message = ""
+  var lastFailure: Activity?
+  @Published var message = "" {
+    didSet {
+      if message != lastFailure?.summary {
+        lastFailure = nil
+      }
+    }
+  }
   @Published var busy = false
   @Published var draft: Project?
   let vault = Vault()
@@ -144,18 +151,28 @@ import SwiftUI
       ? "—" : Manager.resolve(request.project, in: projects)?.displayName ?? "—"
     let result = paused ? Response(.paused) : await manager.run(request)
 
-    history = Activity.recent(
-      [
-        Activity(
-          id: UUID(), time: Date(), project: name, action: request.action, branch: result.branch,
-          code: result.code)
-      ] + history)
+    record(Activity(project: name, action: request.action.rawValue, result: result))
+
+    return result
+  }
+
+  /// 프로젝트를 등록하기 전에 발생한 검사 실패도 실행 기록에 남깁니다.
+  func recordFailure(_ error: Error, action: String) -> Activity {
+    let result = (error as? UnsupportedIssue).map { Response(issue: $0) }
+      ?? Response(error as? Failure ?? .gitFailed)
+    let entry = Activity(project: "—", action: action, result: result)
+    record(entry)
+
+    return entry
+  }
+
+  /// 앱과 CLI의 기록에 같은 보관 기간을 적용합니다.
+  private func record(_ entry: Activity) {
+    history = Activity.recent([entry] + history)
 
     do {
       try Activity.save(history)
     } catch { message = "실행 기록을 저장하지 못했습니다." }
-
-    return result
   }
 }
 

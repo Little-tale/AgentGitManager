@@ -63,6 +63,7 @@ public struct Response: Codable, Sendable {
   public let branch: String?
   public let sha: String?
   public let items: [String]
+  public let diagnostic: String?
 
   /// 오류 유무로 성공 여부와 결과 코드를 정하고 조회 목록을 함께 담습니다.
   public init(
@@ -73,5 +74,16 @@ public struct Response: Codable, Sendable {
     self.branch = branch
     self.sha = sha
     self.items = items
+    diagnostic = nil
+  }
+
+  /// 기존 오류 코드를 유지하고 지원하지 않는 항목의 안전한 설명만 추가합니다.
+  public init(issue: UnsupportedIssue, branch: String? = nil, sha: String? = nil) {
+    success = false
+    code = Failure.unsupported.rawValue
+    self.branch = branch
+    self.sha = sha
+    items = []
+    diagnostic = issue.explanation
   }
 }

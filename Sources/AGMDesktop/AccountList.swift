@@ -100,6 +100,11 @@ struct AccountList: View {
         }
 
         status[account.id] = "연결됨"
+      } catch let issue as UnsupportedIssue {
+        let entry = model.recordFailure(issue, action: "계정 연결 확인")
+        model.lastFailure = entry
+        model.message = entry.summary
+        status[account.id] = "연결 실패"
       } catch {
         status[account.id] = "연결 실패"
       }

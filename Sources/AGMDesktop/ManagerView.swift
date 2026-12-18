@@ -48,6 +48,8 @@ public struct ManagerView: View {
   }
 
   public var body: some View {
+    let failure = model.lastFailure
+
     NavigationSplitView {
       List(Panel.allCases, id: \.self, selection: $selection) { Text($0.rawValue) }
     } detail: {
@@ -75,10 +77,21 @@ public struct ManagerView: View {
 
         case .history:
           List(model.history) { row in
-            VStack(alignment: .leading) {
-              Text("\(row.project) · \(row.action.rawValue) · \(row.branch ?? "—")")
-              Text("\(row.time.formatted()) · \(row.code)").foregroundStyle(.secondary)
-            }
+            HStack(alignment: .top) {
+              VStack(alignment: .leading, spacing: 4) {
+                Text("\(row.project) · \(row.action) · \(row.branch ?? "—")")
+                Text("\(row.time.formatted()) · \(row.code)").foregroundStyle(.secondary)
+
+                if row.code == Failure.unsupported.rawValue {
+                  Text(row.diagnostic ?? row.summary).font(.callout).textSelection(.enabled)
+                }
+              }
+
+              Spacer()
+              Button("로그 복사") { row.copyLog() }
+                .buttonStyle(.bordered)
+                .help("프로젝트명과 브랜치명을 제외한 이 작업의 진단만 복사합니다.")
+            }.padding(.vertical, 4)
           }
 
         case .integration:
@@ -141,11 +154,21 @@ public struct ManagerView: View {
     .frame(minWidth: 760, minHeight: 460)
     .sheet(item: $model.draft) { p in ProjectEditor(model: model, project: p) }
     .alert(
-      model.message,
+      failure == nil ? model.message : "작업 실패 · " + (failure?.code ?? ""),
       isPresented: Binding(
         get: { !model.message.isEmpty && model.draft == nil },
         set: { if !$0 { model.message = "" } })
-    ) {}
+    ) {
+      if let failure {
+        Button("로그 복사") { failure.copyLog() }
+      }
+
+      Button("확인", role: .cancel) {}
+    } message: {
+      if let failure {
+        Text(failure.diagnostic ?? failure.action)
+      }
+    }
   }
 }
 

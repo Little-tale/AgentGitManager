@@ -75,7 +75,7 @@ extension LocalRepository {
             return fields.isEmpty || fields[0].hasPrefix("#") || fields[0] == "pick"
           })
         else {
-          throw Failure.unsupported
+          throw UnsupportedIssue.rebasePlan
         }
       }
 

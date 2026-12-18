@@ -33,7 +33,7 @@ public struct LocalRepository: Repository {
     let topLevel = try git.call(["rev-parse", "--show-toplevel"])
 
     guard URL(fileURLWithPath: topLevel).resolvingSymlinksInPath().path == root.path else {
-      throw Failure.unsupported
+      throw UnsupportedIssue.repositoryRoot
     }
 
     let url = try git.call(["config", "--local", "--get-all", "remote.origin.url"])

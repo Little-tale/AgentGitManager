@@ -148,6 +148,8 @@ public final class Manager: Sendable {
       let after = try repo.snapshot(Request(.status, project: p.path))
 
       return Response(branch: after.branch, sha: after.sha, items: items)
+    } catch let issue as UnsupportedIssue {
+      return Response(issue: issue, branch: state?.branch, sha: state?.sha)
     } catch {
       let reason = error as? Failure ?? .gitFailed
 
