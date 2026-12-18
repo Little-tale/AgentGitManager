@@ -201,6 +201,13 @@ struct ProjectEditor: View {
         agentSection
       }
 
+      Section("Git 훅") {
+        Toggle("이 프로젝트의 Git 훅 실행", isOn: $project.hooksEnabled)
+          .toggleStyle(.switch)
+        Text("기본 훅과 core.hooksPath(Husky 등)를 지원합니다. 켜면 AI 요청으로도 저장소 스크립트가 내 권한으로 실행됩니다. 신뢰하는 프로젝트에서만 켜세요.")
+          .font(.caption).foregroundStyle(.secondary)
+      }
+
       Section("브랜치 보호") {
         Toggle("보호 브랜치 변경 시 macOS 승인 요청", isOn: $project.protectionEnabled)
           .toggleStyle(.switch)

@@ -9,7 +9,9 @@ struct Git: Sendable {
   init(_ path: String) { self.path = path }
 
   /// 표준 출력만 반환하며 허용된 실패는 빈 문자열로 처리합니다.
-  func call(_ arguments: [String], allowFailure: Bool = false, input: Data? = nil) throws -> String {
+  func call(
+    _ arguments: [String], allowFailure: Bool = false, input: Data? = nil, hooks: Bool = false
+  ) throws -> String {
     let task = Process()
     let pipe = Pipe()
     task.currentDirectoryURL = URL(fileURLWithPath: path)
@@ -19,9 +21,15 @@ struct Git: Sendable {
       "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0", "GIT_EDITOR": "/usr/bin/true",
       "GIT_SEQUENCE_EDITOR": "/usr/bin/true", "GIT_ALLOW_PROTOCOL": "file", "LC_ALL": "C",
     ]
+
+    if hooks {
+      task.environment?["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin"
+    }
+
+    let policy = hooks ? [] : ["-c", "core.hooksPath=/dev/null"]
     task.arguments =
-      [
-        "--no-pager", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c",
+      policy + [
+        "--no-pager", "-c", "core.fsmonitor=false", "-c",
         "credential.helper=", "-c", "commit.gpgSign=false", "-c", "merge.gpgSign=false", "-c",
         "rebase.updateRefs=false", "-c", "submodule.recurse=false", "-c", "gc.auto=0",
       ] + arguments
@@ -55,8 +63,17 @@ struct Git: Sendable {
     }
 
     task.standardError = FileHandle.nullDevice
-    task.standardOutput = pipe
+    task.standardOutput = hooks ? FileHandle.nullDevice : pipe
     try task.run()
+
+    // 전송 협상 도중 멈춘 pre-push가 다음 요청까지 계속 막지 않도록 합니다.
+    if hooks && arguments.first == "hook" {
+      DispatchQueue.global().asyncAfter(deadline: .now() + 120) { [weak task] in
+        if let task, task.isRunning {
+          task.terminate()
+        }
+      }
+    }
 
     // update-ref가 입력 도중 종료돼도 앱은 SIGPIPE 대신 쓰기 실패를 처리합니다.
     if let stdin, let input {
@@ -74,7 +91,7 @@ struct Git: Sendable {
       }
     }
 
-    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+    let data = hooks ? Data() : pipe.fileHandleForReading.readDataToEndOfFile()
     task.waitUntilExit()
 
     guard task.terminationStatus == 0 else {

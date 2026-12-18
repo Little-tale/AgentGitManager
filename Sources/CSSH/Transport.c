@@ -20,6 +20,8 @@ typedef struct {
     const agm_identity *identity;
     unsigned char *hash;
     int verified, attempted, failure, updated;
+    agm_pre_push_fn pre_push;
+    void *hook_context;
 } Context;
 
 static int verify(git_cert *cert, int valid, const char *host, void *payload) {
@@ -80,6 +82,14 @@ static int negotiate(const git_push_update **updates,size_t count,void *payload)
         c->failure=4;
         return -1;
     }
+    // Run after lease validation and before sending any objects or ref updates.
+    if (c->pre_push && !git_oid_equal(&updates[0]->src, &updates[0]->dst)) {
+        git_oid_tostr(oid, sizeof oid, &updates[0]->src);
+        if (c->pre_push(c->hook_context, oid)) {
+            c->failure=8;
+            return -1;
+        }
+    }
     return 0;
 }
 static int result(const char *ref,const char *status,void *payload) {
@@ -132,9 +142,9 @@ static int collect_tips(git_repository *repo, git_remote *remote, agm_tip_fn tip
 
 int agm_transport(int mode,const char *gitdir,const char *url,const char *pin,
  const char *secret,const agm_identity *identity,const char *spec,const char *expected,unsigned char *fingerprint,
- agm_tip_fn tip, void *context) {
+ agm_tip_fn tip, void *context, agm_pre_push_fn pre_push, void *hook_context) {
     pthread_once(&once,start);
-    Context c={pin,secret,expected,url,spec,identity,fingerprint,0,0,0,0};
+    Context c={pin,secret,expected,url,spec,identity,fingerprint,0,0,0,0,pre_push,hook_context};
     git_config *isolated = NULL;
     git_repository *repo=NULL;
     git_remote *remote=NULL;

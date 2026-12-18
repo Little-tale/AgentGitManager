@@ -15,7 +15,7 @@ Codex나 Claude Code가 CLI 또는 MCP로 작업을 요청하면 앱이 대상 �
 | Git 작업 | 상태·브랜치 조회, Fetch, Pull, Push, upstream 설정, Merge, Rebase, 충돌 조회·계속·취소 |
 | AI 연동 | CLI와 MCP stdio, Codex·Claude Code 설정 예시 |
 
-**[AgentGitManager 0.1.5 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.5/AgentGitManager-0.1.5-arm64.dmg)**
+**[AgentGitManager 0.1.6 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.6/AgentGitManager-0.1.6-arm64.dmg)**
 
 macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이번 릴리스에는 Intel용 DMG가 포함되지 않습니다. [최신 릴리스 및 SHA256 확인](https://github.com/Little-tale/AgentGitManager/releases/latest)
 
@@ -28,7 +28,7 @@ macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이
 
 ### 로그인 서비스가 시작되지 않을 때
 
-0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.5 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
+0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.6 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
 
 앱 내 업데이트 직후 메뉴바가 보이는데 CLI와 MCP가 모두 응답하지 않으면 진행 중인 Git 작업이 없는지 먼저 확인하세요. 메뉴바에서 **종료**를 선택하고 응용 프로그램 폴더의 앱을 다시 엽니다. **로그인 서비스 시작**이 보이면 누르세요. 기존 서비스 등록이 남아 있으면 앱이 연결을 확인합니다.
 
@@ -63,6 +63,14 @@ https://github.com/owner/repo.git
 git@github.com:owner/repo.git
 ssh://git@github.com/owner/repo.git
 ```
+
+### 3. Git 훅 사용하기
+
+**프로젝트 관리 → 편집 → 이 프로젝트의 Git 훅 실행**을 켜고 저장하세요. 기본값은 꺼짐입니다. 켜면 AI 요청으로도 로컬 사용자 권한으로 스크립트가 실행되므로 신뢰하는 저장소에서만 사용하세요.
+
+- 실행 가능한 `.git/hooks` 또는 저장소와 작업 트리의 `core.hooksPath` 경로(Husky의 `.husky/_` 등)를 사용합니다. 훅 설치와 의존성 준비는 프로젝트에서 먼저 마쳐야 합니다.
+- Push 변경을 전송하기 전에 `pre-push`를 실행합니다. 실행 실패나 거부, 120초 시간 초과 시 `prePushFailed`로 중단합니다. Pull·Merge·Rebase와 추적 참조 갱신에는 로컬 Git이 해당 작업의 훅을 호출합니다.
+- 셸 초기화 파일과 전역 Git 설정은 읽지 않습니다. Node 등 필요한 실행 파일이 시스템 또는 Homebrew 경로에 있는지 확인하세요.
 
 ## AI 연동
 

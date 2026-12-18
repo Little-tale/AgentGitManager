@@ -53,7 +53,7 @@ public struct Request: Codable, Sendable {
 public enum Failure: String, Error, Codable, Sendable {
   case invalid, unknownProject, disabled, changed, dirty, detached, conflict, busy, approvalDenied,
     stale, gitFailed, hostMismatch, authentication, network, rejected, keychain, unavailable,
-    noOperation, paused, unsupported, partial
+    noOperation, paused, unsupported, partial, prePushFailed
 }
 
 /// CLI와 MCP가 함께 사용하는 Git 작업 결과입니다.

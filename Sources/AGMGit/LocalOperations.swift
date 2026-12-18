@@ -28,7 +28,7 @@ extension LocalRepository {
         _ = try git.call([
           "update-ref", "--no-deref", "refs/remotes/origin/" + head.branch, head.sha,
           head.target ?? String(repeating: "0", count: 40),
-        ])
+        ], hooks: hooksEnabled)
 
         if r.upstream {
           _ = try git.call(["branch", "--set-upstream-to=origin/" + head.branch, head.branch])
@@ -50,13 +50,13 @@ extension LocalRepository {
 
       switch mode {
       case .ff:
-        _ = try git.call(["merge", "--ff-only", target])
+        _ = try git.call(["merge", "--ff-only", target], hooks: hooksEnabled)
 
       case .merge:
-        _ = try git.call(["merge", "--no-edit", target])
+        _ = try git.call(["merge", "--no-edit", target], hooks: hooksEnabled)
 
       case .rebase:
-        _ = try git.call(["rebase", "--no-autostash", target])
+        _ = try git.call(["rebase", "--no-autostash", target], hooks: hooksEnabled)
       }
 
     case .continue, .abort:
@@ -83,7 +83,7 @@ extension LocalRepository {
         throw Failure.gitFailed
       }
 
-      _ = try git.call([exists("MERGE_HEAD") ? "merge" : "rebase", "--" + r.action.rawValue])
+      _ = try git.call([exists("MERGE_HEAD") ? "merge" : "rebase", "--" + r.action.rawValue], hooks: hooksEnabled)
     }
 
     return []

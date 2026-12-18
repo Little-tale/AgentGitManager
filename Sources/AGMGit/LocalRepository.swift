@@ -5,9 +5,13 @@ import Foundation
 /// 로컬 저장소의 등록 정보와 작업 상태를 Git에서 읽습니다.
 public struct LocalRepository: Repository {
   let git: Git
+  let hooksEnabled: Bool
 
   /// 지정한 프로젝트 경로에 Git 실행기를 연결합니다.
-  public init(_ path: String) { git = Git(path) }
+  public init(_ path: String, hooksEnabled: Bool = false) {
+    git = Git(path)
+    self.hooksEnabled = hooksEnabled
+  }
 
   /// 저장소 루트와 설정을 검사하고 등록에 필요한 식별자와 origin을 읽습니다.
   public func inspect() throws -> Project {

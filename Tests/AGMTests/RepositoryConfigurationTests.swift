@@ -21,7 +21,7 @@ final class RepositoryConfigurationTests: XCTestCase {
 
   /// 등록 후 작업 트리에서 원격 주소나 실행 설정을 바꾸면 다음 요청을 차단합니다.
   func testWorktreeOverrides() throws {
-    for key in ["remote.origin.url", "core.hooksPath", "include.path", "core.sshCommand"] {
+    for key in ["remote.origin.url", "include.path", "core.sshCommand"] {
       let fixture = try Fixture()
       let repo = LocalRepository(fixture.root.path)
 

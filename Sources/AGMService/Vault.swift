@@ -114,7 +114,7 @@ public final class Vault: Registry, @unchecked Sendable {
     }
   }
 
-  /// 같은 잠금 안에서 최신 등록을 대조하고 표시 이름, 활성 상태와 보호 규칙만 갱신합니다.
+  /// 같은 잠금 안에서 최신 등록을 대조하고 표시 이름, 활성 상태와 실행 정책만 갱신합니다.
   public func updatePolicy(_ project: Project) throws {
     try lock.withLock {
       var list: [Project] = try read("projects") ?? []
@@ -125,6 +125,7 @@ public final class Vault: Registry, @unchecked Sendable {
 
       list[index].setAlias(project.alias ?? "")
       list[index].enabled = project.enabled
+      list[index].hooksEnabled = project.hooksEnabled
       list[index].protected = project.protected
       list[index].protectionEnabled = project.protectionEnabled
 

@@ -27,7 +27,7 @@ app.build_configurations.each do |c|
  c.build_settings.delete('ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME')
  c.build_settings.merge!('CODE_SIGN_ENTITLEMENTS'=>'App/AgentGitManager.entitlements','GENERATE_INFOPLIST_FILE'=>'YES','INFOPLIST_KEY_LSUIElement'=>'YES',
  'PRODUCT_BUNDLE_IDENTIFIER'=>'io.agentgitmanager.desktop'+(c.name=='Debug' ? '.debug' : ''),
- 'ENABLE_HARDENED_RUNTIME'=>'YES','MARKETING_VERSION'=>'0.1.5','CURRENT_PROJECT_VERSION'=>'6',
+ 'ENABLE_HARDENED_RUNTIME'=>'YES','MARKETING_VERSION'=>'0.1.6','CURRENT_PROJECT_VERSION'=>'7',
  'INFOPLIST_KEY_NSLocalNetworkUsageDescription'=>'Connect to the SSH Git server selected during registration.')
 end
 require_relative 'debug_tools'

@@ -26,6 +26,13 @@ public struct Project: Codable, Sendable, Identifiable, Equatable {
   public static let defaultRules = ["main", "master", "dev", "release", "release/*"]
   public var protected = Self.defaultRules
   private var protectionDisabled: Bool?
+  private var trustedHooks: Bool?
+
+  /// 기존 등록은 사용자가 직접 허용하기 전까지 저장소 스크립트를 실행하지 않습니다.
+  public var hooksEnabled: Bool {
+    get { trustedHooks == true }
+    set { trustedHooks = newValue ? true : nil }
+  }
 
   /// 이전 등록은 기존 규칙을 그대로 적용하며 명시적으로 꺼도 규칙은 보존합니다.
   public var protectionEnabled: Bool {

@@ -23,6 +23,10 @@ extension LocalRepository {
 
       let key = field.lowercased()
 
+      if key == "core.hookspath" {
+        continue
+      }
+
       if scope == "local", key == "extensions.worktreeconfig" {
         continue
       }

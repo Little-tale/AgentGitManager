@@ -63,7 +63,7 @@ import SwiftUI
 
   private lazy var manager = Manager(
     registry: vault, transport: AuthenticatedGit(vault: vault),
-    factory: { LocalRepository($0.path) }
+    factory: { LocalRepository($0.path, hooksEnabled: $0.hooksEnabled) }
   ) { [weak self] p, r, h in
     await self?.authorize(p, r, h) ?? false
   }
