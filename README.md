@@ -15,7 +15,7 @@ Codex나 Claude Code가 CLI 또는 MCP로 작업을 요청하면 앱이 대상 �
 | Git 작업 | 상태·브랜치 조회, Fetch, Pull, Push, upstream 설정, Merge, Rebase, 충돌 조회·계속·취소 |
 | AI 연동 | CLI와 MCP stdio, Codex·Claude Code 설정 예시 |
 
-**[AgentGitManager 0.1.7 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.7/AgentGitManager-0.1.7-arm64.dmg)**
+**[AgentGitManager 0.1.8 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.8/AgentGitManager-0.1.8-arm64.dmg)**
 
 macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이번 릴리스에는 Intel용 DMG가 포함되지 않습니다. [최신 릴리스 및 SHA256 확인](https://github.com/Little-tale/AgentGitManager/releases/latest)
 
@@ -28,7 +28,7 @@ macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이
 
 ### 로그인 서비스가 시작되지 않을 때
 
-0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.7 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
+0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.8 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
 
 앱 내 업데이트 직후 메뉴바가 보이는데 CLI와 MCP가 모두 응답하지 않으면 진행 중인 Git 작업이 없는지 먼저 확인하세요. 메뉴바에서 **종료**를 선택하고 응용 프로그램 폴더의 앱을 다시 엽니다. **로그인 서비스 시작**이 보이면 누르세요. 기존 서비스 등록이 남아 있으면 앱이 연결을 확인합니다.
 

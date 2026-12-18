@@ -31,6 +31,8 @@ Debug 앱은 LaunchAgent 대신 사용자 캐시 디렉터리의 Unix 소켓(060
 
 ## 범위
 
+저장소와 작업 트리의 `core.fsmonitor` 설정을 허용합니다. 앱의 Git 명령은 훅 허용 여부와 관계없이 `-c core.fsmonitor=false`를 적용하며 저장된 설정은 변경하지 않습니다.
+
 기본 저장소에서 `extensions.worktreeConfig`를 사용할 수 있습니다. Git이 적용하는 작업 트리별 설정에도 기존 제한을 적용하며, `remote.origin.*`은 공통 설정에서만 허용합니다.
 
 일반 .git 디렉터리, 커밋이 있는 SHA-1 저장소, 명시적 사용자명이 있는 SSH origin과 GitHub HTTPS origin을 지원합니다. GitHub SSH 주소는 계정 선택에 따라 HTTPS 또는 SSH Agent를 사용하며 일반 SSH 서버는 비밀번호를 사용합니다. 단일 origin의 현재 브랜치와 같은 이름을 사용합니다. 별도 pushurl, URL 치환, 설정 include, 사용자 필터 등은 거절합니다. 서버·경로·지문 변경은 삭제 후 재등록합니다. GitHub 이외의 키 인증 전용 서버, GitHub 외 HTTPS, SSH 인증서, 보안 키 전용 알고리즘, MFA, Git LFS, .git이 파일인 연결 작업 트리, 하위 모듈, 별도 태그 동기화는 지원 대상이 아닙니다. 로컬 설정에서 작성자를 찾지 못하면 ~/.gitconfig의 user.name과 user.email만 읽습니다.

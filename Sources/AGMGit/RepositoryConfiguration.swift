@@ -26,7 +26,8 @@ extension LocalRepository {
 
       let key = field.lowercased()
 
-      if key == "core.hookspath" {
+      // Git 실행기는 훅 허용 여부와 관계없이 core.fsmonitor=false를 강제합니다.
+      if key == "core.hookspath" || key == "core.fsmonitor" {
         continue
       }
 
