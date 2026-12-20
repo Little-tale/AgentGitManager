@@ -140,130 +140,141 @@ struct ProjectEditor: View {
   }
 
   var body: some View {
-    Form {
-      Section("프로젝트") {
-        TextField("표시 이름", text: $alias, prompt: Text(project.name))
-        Text("비우면 폴더명으로 표시합니다. 실제 폴더와 Git 설정은 변경되지 않습니다.")
-          .font(.caption).foregroundStyle(.secondary)
-      }
-
-      Section("저장소 및 계정") {
-        Text(project.path)
-        Text(project.remote.url).foregroundStyle(.secondary)
-        Picker("계정", selection: $project.accountID) {
-          if !project.remote.isHTTPS {
-            Text(project.remote.isGitHub ? "SSH Agent" : "프로젝트별 SSH 비밀번호").tag(UUID?.none)
-          } else if project.accountID == nil {
-            Text("GitHub 계정 필요").tag(UUID?.none)
-          }
-
-          ForEach(matching) { account in
-            Text(account.login + " · " + account.service + (account.isDefault ? " · 기본" : ""))
-              .tag(Optional(account.id))
-          }
-        }.onChange(of: project.accountID) {
-          model.message = ""
-          password = ""
-          confirmed = false
+    VStack(spacing: 0) {
+      Form {
+        Section("프로젝트") {
+          TextField("표시 이름", text: $alias, prompt: Text(project.name))
+          Text("비우면 폴더명으로 표시합니다. 실제 폴더와 Git 설정은 변경되지 않습니다.")
+            .font(.caption).foregroundStyle(.secondary)
         }
 
-        if matching.isEmpty {
-          Text("계정 관리에서 이 저장소에 맞는 계정을 추가할 수 있습니다.").font(.caption)
-        }
+        Section("저장소 및 계정") {
+          Text(project.path)
+          Text(project.remote.url).foregroundStyle(.secondary)
+          Picker("계정", selection: $project.accountID) {
+            if !project.remote.isHTTPS {
+              Text(project.remote.isGitHub ? "SSH Agent" : "프로젝트별 SSH 비밀번호").tag(UUID?.none)
+            } else if project.accountID == nil {
+              Text("GitHub 계정 필요").tag(UUID?.none)
+            }
 
-        if project.accountID != nil && project.remote.isGitHub {
-          Text("GitHub HTTPS로 연결합니다. 저장소의 origin은 유지됩니다.").font(.caption)
-        } else if !project.remote.isHTTPS {
-          Text(Account.fingerprint(project.pin)).font(.caption.monospaced()).textSelection(.enabled)
-            .task { await probeHost() }
-
-          if project.accountID == nil && original?.pin != project.pin && !project.pin.isEmpty {
-            Toggle("서버 관리자가 제공한 호스트 키 지문과 일치합니다.", isOn: $confirmed)
+            ForEach(matching) { account in
+              Text(account.login + " · " + account.service + (account.isDefault ? " · 기본" : ""))
+                .tag(Optional(account.id))
+            }
+          }.onChange(of: project.accountID) {
+            model.message = ""
+            password = ""
+            confirmed = false
           }
-        }
 
-        if !project.remote.isGitHub && project.accountID == nil {
-          if shared {
-            Toggle("저장된 인증정보 사용", isOn: $reuse)
+          if matching.isEmpty {
+            Text("계정 관리에서 이 저장소에 맞는 계정을 추가할 수 있습니다.").font(.caption)
           }
 
-          if !reuse {
-            SecureField("SSH 비밀번호", text: $password)
+          if project.accountID != nil && project.remote.isGitHub {
+            Text("GitHub HTTPS로 연결합니다. 저장소의 origin은 유지됩니다.").font(.caption)
+          } else if !project.remote.isHTTPS {
+            Text(Account.fingerprint(project.pin)).font(.caption.monospaced()).textSelection(.enabled)
+              .task { await probeHost() }
 
+            if project.accountID == nil && original?.pin != project.pin && !project.pin.isEmpty {
+              Toggle("서버 관리자가 제공한 호스트 키 지문과 일치합니다.", isOn: $confirmed)
+            }
+          }
+
+          if !project.remote.isGitHub && project.accountID == nil {
             if shared {
-              Text("변경하면 같은 서버와 계정의 프로젝트별 비밀번호에도 적용됩니다.")
+              Toggle("저장된 인증정보 사용", isOn: $reuse)
+            }
+
+            if !reuse {
+              SecureField("SSH 비밀번호", text: $password)
+
+              if shared {
+                Text("변경하면 같은 서버와 계정의 프로젝트별 비밀번호에도 적용됩니다.")
+              }
             }
           }
         }
-      }
 
-      if project.remote.isGitHub && !project.remote.isHTTPS && project.accountID == nil {
-        agentSection
-      }
+        if project.remote.isGitHub && !project.remote.isHTTPS && project.accountID == nil {
+          agentSection
+        }
 
-      Section("Git 훅") {
-        Toggle("이 프로젝트의 Git 훅 실행", isOn: $project.hooksEnabled)
-          .toggleStyle(.switch)
-        Text("기본 훅과 core.hooksPath(Husky 등)를 지원합니다. 켜면 AI 요청으로도 저장소 스크립트가 내 권한으로 실행됩니다. 신뢰하는 프로젝트에서만 켜세요.")
-          .font(.caption).foregroundStyle(.secondary)
-      }
+        Section("Git 훅") {
+          Toggle("이 프로젝트의 Git 훅 실행", isOn: $project.hooksEnabled)
+            .toggleStyle(.switch)
+          Text("기본 훅과 core.hooksPath(Husky 등)를 지원합니다. 켜면 AI 요청으로도 저장소 스크립트가 내 권한으로 실행됩니다. 신뢰하는 프로젝트에서만 켜세요.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
 
-      Section("브랜치 보호") {
-        Toggle("보호 브랜치 변경 시 macOS 승인 요청", isOn: $project.protectionEnabled)
-          .toggleStyle(.switch)
-          .onChange(of: project.protectionEnabled) {
-            if project.protectionEnabled && !valid {
-              rules = project.protected.joined(separator: ", ")
+        Section("브랜치 보호") {
+          Toggle("보호 브랜치 변경 시 macOS 승인 요청", isOn: $project.protectionEnabled)
+            .toggleStyle(.switch)
+            .onChange(of: project.protectionEnabled) {
+              if project.protectionEnabled && !valid {
+                rules = project.protected.joined(separator: ", ")
+              }
             }
+
+          if project.protectionEnabled {
+            TextField("보호 브랜치", text: $rules, prompt: Text("main, release, release/*"))
+            Text(valid ? "쉼표로 구분하세요. 목록 밖의 브랜치는 승인 없이 변경할 수 있습니다."
+              : "브랜치 이름 또는 release/* 형식의 규칙을 하나 이상 입력하세요.")
+              .foregroundStyle(valid ? Color.secondary : Color.red)
+          } else {
+            Label("끄면 AI 등 같은 사용자 계정의 도구가 모든 브랜치에서 승인 없이 Push, Pull, Merge, Rebase를 실행할 수 있습니다.",
+              systemImage: "exclamationmark.triangle")
+              .foregroundStyle(.orange)
           }
-
-        if project.protectionEnabled {
-          TextField("보호 브랜치", text: $rules, prompt: Text("main, release, release/*"))
-          Text(valid ? "쉼표로 구분하세요. 목록 밖의 브랜치는 승인 없이 변경할 수 있습니다."
-            : "브랜치 이름 또는 release/* 형식의 규칙을 하나 이상 입력하세요.")
-            .foregroundStyle(valid ? Color.secondary : Color.red)
-        } else {
-          Label("끄면 AI 등 같은 사용자 계정의 도구가 모든 브랜치에서 승인 없이 Push, Pull, Merge, Rebase를 실행할 수 있습니다.",
-            systemImage: "exclamationmark.triangle")
-            .foregroundStyle(.orange)
         }
-      }
+      }.formStyle(.grouped)
 
-      if !model.message.isEmpty {
-        Text(model.message).foregroundStyle(.red).textSelection(.enabled)
+      Divider()
+      VStack(alignment: .leading) {
+        if !model.message.isEmpty {
+          Text(model.message).foregroundStyle(.red).textSelection(.enabled)
 
-        if let failure = model.lastFailure {
-          Button("로그 복사") { failure.copyLog() }
-        }
-      }
-
-      HStack {
-        Button("취소") {
-          model.draft = nil
-          model.message = ""
+          if let failure = model.lastFailure {
+            Button("로그 복사") { failure.copyLog() }
+          }
         }
 
-        Spacer()
-        Button(existing ? "저장" : "연결 확인 및 등록") {
-          project.setAlias(alias)
+        HStack {
+          Button("취소") {
+            model.draft = nil
+            model.message = ""
+          }.keyboardShortcut(.cancelAction)
 
-          if valid {
-            project.protected = patterns
+          Spacer()
+
+          if model.busy {
+            ProgressView().controlSize(.small)
           }
 
-          var updated = project
+          Button(existing ? "저장" : "연결 확인 및 등록") {
+            project.setAlias(alias)
 
-          if updated.accountID != nil && updated.remote.isGitHub {
-            updated.agentFingerprint = nil
-            updated.pin = ""
-          }
+            if valid {
+              project.protected = patterns
+            }
 
-          let inline = updated.accountID == nil && !updated.remote.isGitHub && !reuse
-          model.save(updated, password: inline ? password : nil, check: needsCheck)
-          password = ""
-        }.disabled(!ready)
-      }
-    }.formStyle(.grouped).frame(width: 620, height: 620).disabled(model.busy)
+            var updated = project
+
+            if updated.accountID != nil && updated.remote.isGitHub {
+              updated.agentFingerprint = nil
+              updated.pin = ""
+            }
+
+            let inline = updated.accountID == nil && !updated.remote.isGitHub && !reuse
+            model.save(updated, password: inline ? password : nil, check: needsCheck)
+            password = ""
+          }.keyboardShortcut(.defaultAction)
+            .disabled(!ready)
+        }
+      }.padding()
+    }.frame(width: 620, height: 620).disabled(model.busy)
       .interactiveDismissDisabled(model.busy)
       .onAppear {
         alias = project.displayName
