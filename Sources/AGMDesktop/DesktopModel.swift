@@ -37,6 +37,10 @@ import SwiftUI
   }
   @Published var busy = false
   @Published var draft: Project?
+  @Published var reconnect: Project?
+  @Published var needsConfirmation: Set<UUID> = []
+  private var attemptedMigration: Set<UUID> = []
+  @Published private(set) var migrations: [UUID: Task<Void, Never>] = [:]
   let vault = Vault()
   let transport = SSHTransport()
   private var listener: NSXPCListener?
@@ -114,11 +118,38 @@ import SwiftUI
     #endif
   }
 
+  /// 기존 등록이 완전히 일치할 때만 전환하며 실패한 프로젝트는 다음 검증에서 진단합니다.
+  private func migrate(_ project: Project) {
+    migrations[project.id] = Task { [vault] in
+      defer { migrations[project.id] = nil }
+
+      do {
+        try await Task.detached(priority: .utility) {
+          try vault.migrateIdentity(project)
+        }.value
+
+        reload()
+      } catch RepositoryChange.deviceNumberChanged {
+        needsConfirmation.insert(project.id)
+      } catch Failure.keychain {
+        message = "저장소 식별 정보를 저장하지 못했습니다. 키체인을 확인하고 다시 연결하세요."
+      } catch {
+        // 마운트 해제나 접근 거부 시 기존 키체인 값을 그대로 유지합니다.
+      }
+    }
+  }
+
   /// 키체인에서 프로젝트 목록을 다시 읽고 접근 실패를 화면에 알립니다.
   func reload() {
     do {
       projects = try vault.projects()
       accounts = try vault.accounts()
+
+      for project in projects where project.enabled && project.usesDeviceNumber {
+        if attemptedMigration.insert(project.id).inserted {
+          migrate(project)
+        }
+      }
     } catch { message = "키체인 접근을 확인해 주세요." }
   }
 
@@ -146,9 +177,13 @@ import SwiftUI
 
     defer { activeRequests -= 1 }
 
-    let name =
-      request.action == .projects
-      ? "—" : Manager.resolve(request.project, in: projects)?.displayName ?? "—"
+    let project = request.action == .projects ? nil : Manager.resolve(request.project, in: projects)
+
+    if let project {
+      await migrations[project.id]?.value
+    }
+
+    let name = project?.displayName ?? "—"
     let result = paused ? Response(.paused) : await manager.run(request)
 
     record(Activity(project: name, action: request.action.rawValue, result: result))
@@ -158,7 +193,8 @@ import SwiftUI
 
   /// 프로젝트를 등록하기 전에 발생한 검사 실패도 실행 기록에 남깁니다.
   func recordFailure(_ error: Error, action: String) -> Activity {
-    let result = (error as? UnsupportedIssue).map { Response(issue: $0) }
+    let result = (error as? RepositoryChange).map { Response(.changed, change: $0) }
+      ?? (error as? UnsupportedIssue).map { Response(issue: $0) }
       ?? Response(error as? Failure ?? .gitFailed)
     let entry = Activity(project: "—", action: action, result: result)
     record(entry)

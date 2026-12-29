@@ -56,3 +56,7 @@ agm_list_projects takes no arguments. All other tools require project. agm_statu
 ## 지원하지 않는 작업 진단
 
 `code`가 `unsupported`이면 응답의 선택적 `diagnostic` 필드에서 설정 범위와 차단된 규칙을 확인하세요. 앱의 **실행 기록 → 로그 복사**에서도 확인할 수 있습니다. 사용자에게 전체 Git 설정이나 인증정보를 요청하지 마세요.
+
+## 저장소 변경 진단
+
+`changed`의 `diagnostic`이 `deviceNumberChanged`이면 사용자가 프로젝트 관리에서 경로와 origin을 검토하고 다시 연결할 수 있습니다. `volumeChanged`, `volumeUnavailable`, `repositoryReplaced`, `originChanged`이면 원래 볼륨과 저장소를 확인하세요. `registrationChanged`이면 최신 등록 정보를 확인하세요. 자동 삭제나 재등록, 실패한 쓰기 작업의 자동 재시도는 피하세요.

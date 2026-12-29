@@ -67,14 +67,15 @@ public struct Response: Codable, Sendable {
 
   /// 오류 유무로 성공 여부와 결과 코드를 정하고 조회 목록을 함께 담습니다.
   public init(
-    _ error: Failure? = nil, branch: String? = nil, sha: String? = nil, items: [String] = []
+    _ error: Failure? = nil, branch: String? = nil, sha: String? = nil, items: [String] = [],
+    change: RepositoryChange? = nil
   ) {
     success = error == nil
     code = error?.rawValue ?? "ok"
     self.branch = branch
     self.sha = sha
     self.items = items
-    diagnostic = nil
+    diagnostic = change?.explanation
   }
 
   /// 기존 오류 코드를 유지하고 지원하지 않는 항목의 안전한 설명만 추가합니다.

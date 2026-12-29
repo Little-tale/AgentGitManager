@@ -16,7 +16,7 @@ public enum Branch {
 public struct Project: Codable, Sendable, Identifiable, Equatable {
   public let id: UUID
   public let path: String
-  public let identity: String
+  public package(set) var identity: String
   public let remote: Remote
   public var pin: String
   public private(set) var alias: String?
@@ -45,6 +45,8 @@ public struct Project: Codable, Sendable, Identifiable, Equatable {
       protectionDisabled = newValue || protected.isEmpty ? nil : true
     }
   }
+
+  public var usesDeviceNumber: Bool { !identity.hasPrefix("v2:") }
 
   public var name: String { URL(fileURLWithPath: path).lastPathComponent }
 

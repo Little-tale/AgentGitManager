@@ -8,7 +8,7 @@ private struct PushHook {
   let project: Project
   let head: Snapshot
   let url: String
-  var failure: Failure = .prePushFailed
+  var failure: any Error = Failure.prePushFailed
 
   /// Git이 훅 경로와 실행 권한을 처리하며 전송 인증정보는 전달하지 않습니다.
   mutating func run(previous: String) -> Int32 {
@@ -21,7 +21,7 @@ private struct PushHook {
         ["hook", "run", "--ignore-missing", "--to-stdin=/dev/stdin", "pre-push", "--", "origin", url],
         input: Data(line.utf8), hooks: true)
 
-      failure = .changed
+      failure = Failure.changed
       try repo.validate(project)
 
       guard try repo.snapshot(Request(.push, project: project.path)) == head else {
@@ -29,6 +29,10 @@ private struct PushHook {
       }
 
       return 0
+    } catch let change as RepositoryChange {
+      failure = change
+
+      return 1
     } catch {
       return 1
     }

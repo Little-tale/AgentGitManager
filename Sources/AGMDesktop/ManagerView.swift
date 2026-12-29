@@ -82,7 +82,7 @@ public struct ManagerView: View {
                 Text("\(row.project) · \(row.action) · \(row.branch ?? "—")")
                 Text("\(row.time.formatted()) · \(row.code)").foregroundStyle(.secondary)
 
-                if row.code == Failure.unsupported.rawValue {
+                if row.diagnostic != nil || row.code == Failure.unsupported.rawValue {
                   Text(row.diagnostic ?? row.summary).font(.callout).textSelection(.enabled)
                 }
               }
@@ -116,7 +116,7 @@ public struct ManagerView: View {
                     Task { await model.installUpdate() }
                   }
                   .buttonStyle(.borderedProminent)
-                  .disabled(model.checkingUpdate || model.activeRequests > 0 || model.busy || model.paused)
+                  .disabled(model.checkingUpdate || model.activeRequests > 0 || !model.migrations.isEmpty || model.busy || model.paused)
                 }
 
                 Link("GitHub Releases 열기", destination: ReleaseCheck.releases)
@@ -127,7 +127,7 @@ public struct ManagerView: View {
               } else if model.newVersion != nil && model.canInstallUpdate {
                 if model.paused {
                   Text("일시 중지를 해제한 뒤 설치하세요.")
-                } else if model.activeRequests > 0 || model.busy {
+                } else if model.activeRequests > 0 || !model.migrations.isEmpty || model.busy {
                   Text("진행 중인 작업이 끝나면 설치할 수 있습니다.")
                 }
               }
@@ -200,8 +200,23 @@ private struct ProjectList: View {
 
         Text(p.path).textSelection(.enabled)
         Text(p.remote.url).foregroundStyle(.secondary)
+
+        if model.migrations[p.id] != nil {
+          Text("저장소 식별 정보 확인 중…").font(.caption).foregroundStyle(.secondary)
+        } else if model.needsConfirmation.contains(p.id) {
+          Label("장치 번호가 변경되었습니다. 저장소를 확인하고 다시 연결하세요.",
+            systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+        } else if p.usesDeviceNumber {
+          Text("장치 번호 방식 · 볼륨 UUID가 없으면 재부팅 후 다시 연결해야 할 수 있습니다.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
+
         HStack {
           Button("연결 테스트") { model.test(p) }
+          if p.usesDeviceNumber {
+            Button("다시 연결") { model.reviewIdentity(p) }
+          }
+
           Button("편집") {
             model.message = ""
             model.draft = p
@@ -214,9 +229,30 @@ private struct ProjectList: View {
           }
 
           Button("등록 삭제", role: .destructive) { deleting = p }
-        }.buttonStyle(.bordered)
+        }.buttonStyle(.bordered).disabled(model.migrations[p.id] != nil)
       }.padding(.vertical, 8)
     }.toolbar { Button("프로젝트 추가", systemImage: "plus") { model.choose() } }
+      .alert(
+        "이 저장소를 다시 신뢰할까요?",
+        isPresented: Binding(
+          get: { model.reconnect != nil }, set: { if !$0 { model.reconnect = nil } }),
+        presenting: model.reconnect
+      ) { candidate in
+        if let original = model.projects.first(where: { $0.id == candidate.id }) {
+          Button("확인 후 다시 연결") { model.confirmIdentity(original, candidate: candidate) }
+        }
+
+        Button("취소", role: .cancel) {}
+      } message: { candidate in
+        Text("""
+          장치 번호가 바뀌었습니다. 이전 볼륨의 UUID가 없어 같은 디스크인지 확인할 수 없습니다.
+          신뢰하는 저장소인지 확인하세요. 기존 계정과 훅 설정이 유지됩니다.
+
+          \(candidate.displayName)
+          \(candidate.path)
+          \(candidate.remote.url)
+          """)
+      }
       .confirmationDialog(
         "프로젝트 등록을 삭제할까요? 계정 관리에 등록한 계정은 유지됩니다.",
         isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),

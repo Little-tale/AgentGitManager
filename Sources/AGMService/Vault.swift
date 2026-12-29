@@ -1,5 +1,6 @@
 import AGMCore
 import AGMDomain
+import AGMGit
 import AGMWire
 import Foundation
 import Security
@@ -86,6 +87,46 @@ public final class Vault: Registry, @unchecked Sendable {
     }
   }
 
+  /// 자동 전환과 사용자가 승인한 재연결 모두 저장 직전에 디스크와 등록 상태를 대조합니다.
+  public func migrateIdentity(_ original: Project, confirmed: Project? = nil) throws {
+    guard original.usesDeviceNumber else {
+      throw RepositoryChange.registrationChanged
+    }
+
+    let repo = LocalRepository(original.path)
+    let current = try repo.reviewedProject(original, confirmingDevice: confirmed != nil)
+
+    if let confirmed, confirmed != current {
+      throw RepositoryChange.registrationChanged
+    }
+
+    guard current != original else {
+      return
+    }
+
+    try lock.withLock {
+      var list: [Project] = try read("projects") ?? []
+      try Self.replaceIdentity(in: &list, original: original, current: current)
+      try store(list, "projects")
+    }
+  }
+
+  /// 프로젝트 목록에서 확인한 행의 식별자만 바꾸고 별도 자격 증명과 재개 기록은 보존합니다.
+  static func replaceIdentity(in list: inout [Project], original: Project, current: Project) throws {
+    guard let index = list.firstIndex(of: original) else {
+      throw RepositoryChange.registrationChanged
+    }
+
+    var updated = original
+    updated.identity = current.identity
+
+    guard updated == current else {
+      throw RepositoryChange.registrationChanged
+    }
+
+    list[index] = updated
+  }
+
   /// 같은 경로의 중복 등록을 거부하고 지정된 경우에만 비밀번호를 교체합니다.
   func save(_ p: Project, password: String? = nil) throws {
     try lock.withLock {
@@ -93,6 +134,10 @@ public final class Vault: Registry, @unchecked Sendable {
 
       guard !list.contains(where: { $0.path == p.path && $0.id != p.id }) else {
         throw Failure.changed
+      }
+
+      if let saved = list.first(where: { $0.id == p.id }), saved.identity != p.identity {
+        throw RepositoryChange.registrationChanged
       }
 
       if p.accountID != nil {

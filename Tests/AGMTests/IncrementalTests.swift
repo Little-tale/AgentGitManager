@@ -109,11 +109,11 @@ final class IncrementalTests: XCTestCase {
     _ = try fixture.git.call(["remote", "set-url", "origin", "git@example.invalid:other.git"])
 
     XCTAssertThrowsError(try transport.fetch(fixture.project, password: nil)) { error in
-      XCTAssertEqual(error as? Failure, .changed)
+      XCTAssertEqual(error as? RepositoryChange, .originChanged)
     }
 
     XCTAssertThrowsError(try transport.push(fixture.project, password: nil, head: head, lease: nil)) { error in
-      XCTAssertEqual(error as? Failure, .changed)
+      XCTAssertEqual(error as? RepositoryChange, .originChanged)
     }
   }
 }

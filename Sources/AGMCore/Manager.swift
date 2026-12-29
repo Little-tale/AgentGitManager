@@ -77,7 +77,7 @@ public final class Manager: Sendable {
         }
 
         guard try registry.projects().contains(p) else {
-          throw Failure.changed
+          throw RepositoryChange.registrationChanged
         }
 
         try repo.validate(p)
@@ -148,6 +148,8 @@ public final class Manager: Sendable {
       let after = try repo.snapshot(Request(.status, project: p.path))
 
       return Response(branch: after.branch, sha: after.sha, items: items)
+    } catch let change as RepositoryChange {
+      return Response(.changed, branch: state?.branch, sha: state?.sha, change: change)
     } catch let issue as UnsupportedIssue {
       return Response(issue: issue, branch: state?.branch, sha: state?.sha)
     } catch {

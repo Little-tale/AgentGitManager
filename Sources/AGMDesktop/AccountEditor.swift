@@ -197,6 +197,10 @@ struct AccountEditor: View {
         secret = ""
         model.reload()
         dismiss()
+      } catch let issue as RepositoryChange {
+        let entry = model.recordFailure(issue, action: "계정 저장")
+        failure = entry
+        errorMessage = entry.summary
       } catch let issue as UnsupportedIssue {
         let entry = model.recordFailure(issue, action: "계정 저장")
         failure = entry

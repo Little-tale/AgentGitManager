@@ -15,7 +15,7 @@ Codex나 Claude Code가 CLI 또는 MCP로 작업을 요청하면 앱이 대상 �
 | Git 작업 | 상태·브랜치 조회, Fetch, Pull, Push, upstream 설정, Merge, Rebase, 충돌 조회·계속·취소 |
 | AI 연동 | CLI와 MCP stdio, Codex·Claude Code 설정 예시 |
 
-**[AgentGitManager 0.1.9 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.9/AgentGitManager-0.1.9-arm64.dmg)**
+**[AgentGitManager 0.1.10 다운로드 · Apple Silicon](https://github.com/Little-tale/AgentGitManager/releases/download/v0.1.10/AgentGitManager-0.1.10-arm64.dmg)**
 
 macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이번 릴리스에는 Intel용 DMG가 포함되지 않습니다. [최신 릴리스 및 SHA256 확인](https://github.com/Little-tale/AgentGitManager/releases/latest)
 
@@ -28,7 +28,7 @@ macOS 14 이상에서 사용할 수 있는 Apple 공증 완료 DMG입니다. 이
 
 ### 로그인 서비스가 시작되지 않을 때
 
-0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.9 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
+0.1.0에서 **로그인 서비스 다시 시작**을 누른 뒤 앱이 닫히고 같은 안내가 반복되면, 기존 앱을 종료하고 열어 둔 AgentGitManager 디스크 이미지를 모두 추출하세요. 0.1.10 정식 DMG의 앱으로 응용 프로그램 폴더의 기존 앱을 대치하고 새 디스크도 추출합니다. 설치한 앱에서 **로그인 서비스 시작**을 누르면 이전 앱의 서비스 등록을 정리합니다. 계정과 프로젝트는 삭제하지 마세요.
 
 앱 내 업데이트 직후 메뉴바가 보이는데 CLI와 MCP가 모두 응답하지 않으면 진행 중인 Git 작업이 없는지 먼저 확인하세요. 메뉴바에서 **종료**를 선택하고 응용 프로그램 폴더의 앱을 다시 엽니다. **로그인 서비스 시작**이 보이면 누르세요. 기존 서비스 등록이 남아 있으면 앱이 연결을 확인합니다.
 
@@ -104,6 +104,14 @@ AI 도구에는 다음처럼 요청할 수 있습니다.
 - Fetch와 Pull은 프로젝트의 `.git`에 있는 객체를 재사용하고 원격과 차이를 확인합니다. Fetch는 `origin/*` 추적 브랜치를 갱신하며 작업 파일, 로컬 브랜치, 태그, `FETCH_HEAD`를 유지합니다. Push는 요청을 검증할 때 확인한 커밋 SHA를 직접 사용합니다.
 - Pull은 기본적으로 fast-forward only입니다. 일반 강제 Push는 제공하지 않습니다. 기존 커밋을 덮어쓸 수 있는 lease 요청에는 예상 원격 SHA가 필요합니다.
 - 파일 편집, 스테이징, 일반 커밋은 기존 Git 도구에서 진행합니다. 연결 작업 트리, Git LFS, 별도 pushurl 등 제약은 [SECURITY.md](SECURITY.md)를 참고하세요.
+
+## 재부팅 후 저장소 다시 연결
+
+0.1.10부터 볼륨 UUID와 `.git`의 inode로 저장소를 확인합니다. 업데이트 후 활성 프로젝트의 기존 식별 정보, 경로와 origin이 일치하면 자동 전환됩니다.
+
+- **장치 번호가 변경되었습니다**라는 안내가 보이면 **프로젝트 관리 → 다시 연결**에서 경로와 origin을 확인합니다. 원래 사용하던 디스크와 저장소가 맞을 때만 **확인 후 다시 연결**을 누르세요.
+- 등록을 삭제하지 않아도 됩니다. 표시 이름, 계정과 인증정보, 브랜치 보호, 훅 설정, 병합 및 리베이스 재개 기록을 유지합니다.
+- UUID를 제공하지 않는 볼륨에서는 장치 번호가 바뀔 때 재확인이 필요합니다. 원래 등록한 UUID가 달라지거나 `.git` 교체 또는 origin 변경이 감지되면 다시 연결을 차단합니다.
 
 ## 오류 로그 공유
 

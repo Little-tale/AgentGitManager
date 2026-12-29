@@ -138,7 +138,7 @@ extension DesktopModel {
   /// Git 작업 중에는 설치를 시작하지 않고 교체 중에는 새 작업을 받지 않습니다.
   func installUpdate() async {
     guard let version = newVersion, canInstallUpdate, !checkingUpdate, !installingUpdate,
-      !busy, !paused, activeRequests == 0, draft == nil
+      !busy, !paused, activeRequests == 0, draft == nil, migrations.isEmpty, reconnect == nil
     else {
       return
     }
